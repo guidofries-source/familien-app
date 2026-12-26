@@ -620,6 +620,7 @@ const AKT = {
   person(e) { personMaske(D.personen[+e.i] || { name: '', farbe: '#0f766e', kal: '', foto: '' }); },
   personWeg() { const p = offen; frage(`${p.name} entfernen? Termine und Aufgaben bleiben erhalten.`, () => { if (wer === p.name) wer = ''; tu('personWeg', p.z, p.name); }, 'Entfernen'); },
   einladen() { dialog(`<h2>Gerät hinzufügen</h2><p class="leise">Für wen ist das neue Gerät?</p><div class="einwer">${D.personen.map(p => `<button data-a="einladenFuer" data-w="${esc(p.name)}" style="${farbe(p.farbe)}">${bild(p)}${esc(p.name)}</button>`).join('')}</div><form data-f="einladen" class="maske"><label class="breit">Oder etwas anderes<input id="eName" placeholder="Wand-Tablet, Oma" required autocomplete="off"></label><div class="fuss breit"><button type="button" data-a="zu">Abbrechen</button><button class="haupt">QR-Code zeigen</button></div></form>`); document.activeElement.blur(); },
+  anders() { verbinden(); },
   einladenFuer(e) { qrZeigen(e.w); },
   installieren() { if (installFrage) installFrage.prompt(); },
   geraete() { dialog('<h2>Geräte und Zugänge</h2><p class="leise">Wird geladen …</p>'); ruf('zugangListe').then(zugaenge, e => { $('#dlg').close(); melde(online ? e.message : 'Zugänge lassen sich nur online verwalten.'); }); },
@@ -666,13 +667,18 @@ const beitreten = async () => {
   dialog('<h2>Willkommen</h2><p class="leise">Dieses Gerät wird verbunden …</p>');
   const api = `https://script.google.com/macros/s/${einladung[0]}/exec`; let x;
   try { x = await (await fetch(api, { method: 'POST', body: JSON.stringify({ einladung: einladung[1] }) })).json(); } catch (e) { return dialog('<h2>Keine Verbindung</h2><p>Bitte prüfe das Internet und lade die Seite neu.</p>'); }
-  if (!x.code) return dialog(`<h2>QR-Code nicht mehr gültig</h2><p>Er gilt nur einmal und zehn Minuten lang. Lass dir auf einem verbundenen Gerät unter Einstellungen, „Gerät hinzufügen" einen neuen zeigen und scanne ihn wieder mit der Kamera.</p>`);
-  V = { api, code: x.code }; schreib('verbindung', V); online = true;
-  /* Der Link in der Adresszeile gehört ab jetzt diesem Gerät: So bleibt die App auch auf dem Home-Bildschirm verbunden */
-  history.replaceState(null, '', alsLink(V));
+  if (!x.code) return dialog(`<h2>QR-Code nicht mehr gültig</h2><p>Er gilt nur einmal und zehn Minuten lang.</p><p>${fest ? 'Bitte dieses Symbol vom Home-Bildschirm löschen. Dann' : 'Bitte'} auf einem verbundenen Gerät unter Einstellungen, „Gerät hinzufügen" einen neuen QR-Code zeigen und ihn mit der Kamera scannen.</p><div class="fuss"><button data-a="anders">Anders verbinden</button></div>`);
+  V = { api, code: x.code }; schreib('verbindung', V);
+  try { sessionStorage.setItem('neuDa', String(x.name || '')); } catch (e) {}
+  festmachen();
+};
+/* iOS merkt sich für den Home-Bildschirm die Adresse, mit der die Seite geladen wurde. Deshalb wirklich neu laden, mit dem eigenen Zugang dieses Geräts in der Adresse. */
+const festmachen = () => location.replace(location.pathname + '?g=' + Date.now().toString(36) + alsLink(V));
+const fest = matchMedia('(display-mode: standalone)').matches || !!navigator.standalone, apfel = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const willkommen = async name => {
+  dialog('<h2>Willkommen</h2><p class="leise">Eure Daten werden geladen …</p>');
   await abgleich();
-  const hallo = S && S.personen.some(p => p.name === x.name) ? x.name : '';
-  const fest = matchMedia('(display-mode: standalone)').matches || navigator.standalone, apfel = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const hallo = S && S.personen.some(p => p.name === name) ? name : '';
   dialog(`<h2>Verbunden${hallo ? `, hallo ${esc(hallo)}` : ''}!</h2>${fest ? '<p>Du kannst direkt loslegen.</p>' : apfel ? '<p>Noch ein Schritt, dann hast du die App wie jede andere auf dem Home-Bildschirm:</p><ol class="schritte"><li>Unten oder oben auf <b>Teilen</b> tippen, das Quadrat mit dem Pfeil. Manchmal steckt es hinter den drei Punkten.</li><li><b>Zum Home-Bildschirm</b> wählen und bestätigen.</li></ol>' : '<p>Noch ein Schritt: Leg die App auf deinen Startbildschirm. Falls hier kein Knopf dafür erscheint, findest du das im Menü des Browsers unter „App installieren" oder „Zum Startbildschirm".</p>'}<div class="fuss">${fest || apfel ? '' : `<button data-a="installieren" id="instKnopf"${installFrage ? '' : ' hidden'}>App installieren</button>`}<button class="haupt" data-a="zu">Los geht's</button></div>`);
 };
 const verbinden = () => dialog(`<form data-f="verbinden" class="maske"><h2 class="breit" style="margin:0">App verbinden</h2><p class="leise breit" style="margin:0">Am einfachsten geht es per QR-Code: Auf einem verbundenen Gerät Einstellungen, „Gerät hinzufügen" öffnen und den Code mit der Kamera dieses Geräts scannen.</p><p class="leise breit" style="margin:0">Oder füge hier einen Einladungslink ein.</p><label class="breit">Einladungslink<input id="vLink" autocomplete="off" autocapitalize="off"></label><p class="leise breit" style="margin:0">Beim allerersten Gerät trägst du stattdessen die beiden Angaben aus Google Apps Script ein.</p><label class="breit">Adresse der Web-App<input id="vApi" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off"></label><label class="breit">Zugangscode<input id="vCode" autocomplete="off" autocapitalize="off"></label><div class="fuss breit"><button type="button" data-a="probe">Vorschau ansehen</button><button class="haupt">Verbinden</button></div></form>`);
@@ -948,10 +954,14 @@ if (probe) S = BEISPIEL();
 if (S) rechne();
 if (ich && D && person(ich)) ansicht = 'personen';
 uhr(); male(); wetter();
+let neuDa = null; try { neuDa = sessionStorage.getItem('neuDa'); sessionStorage.removeItem('neuDa'); } catch (e) {}
 if (einladung.length && !probe) {
   if (!V) beitreten();
-  else ruf('zugangListe').then(() => { history.replaceState(null, '', alsLink(V)); melde('Dieses Gerät ist schon verbunden.'); abgleich(); }, e => { if (e.zugang) beitreten(); else abgleich(); });
-} else if (!V && !probe) verbinden(); else abgleich();
+  else ruf('zugangListe').then(() => { try { sessionStorage.setItem('neuDa', ''); } catch (e) {} festmachen(); }, e => { if (e.zugang) beitreten(); else abgleich(); });
+} else if (!V && !probe) verbinden();
+else if (V && apfel && !fest && !ausLink()) festmachen();
+else if (V && neuDa !== null) willkommen(neuDa);
+else abgleich();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   /* Neue Version: stündlich nachsehen und in einer ruhigen Minute neu laden, damit auch das Wandgerät aktuell bleibt */
   const hatte = !!navigator.serviceWorker.controller; let neuDa = false;
