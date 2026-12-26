@@ -715,7 +715,8 @@ document.addEventListener('submit', ev => {
   if (p === false) return;
   if (imDlg) $('#dlg').close();
   if (!p) return;
-  if (!imDlg) f.reset();
+  /* Beim Speichern wurde die Seite neu aufgebaut: die Felder leeren, die jetzt zu sehen sind */
+  if (!imDlg) { f.reset(); [...f.elements].forEach(e => { const n = e.id && e.tagName === 'INPUT' && document.getElementById(e.id); if (n) n.value = n.defaultValue; }); }
   melde(online || probe ? 'Gespeichert.' : 'Auf dem Gerät gespeichert, wird später abgeglichen.');
 });
 
