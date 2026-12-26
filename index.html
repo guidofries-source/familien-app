@@ -57,6 +57,13 @@ main{flex:1;padding:18px 22px 30px;display:flex;flex-direction:column}
 .strich.fest,.ev.fest{background:none;border:1px solid var(--linie);color:var(--leise);line-height:19px}.ev.fest{line-height:1.25;cursor:default}
 .mehr{font-size:13px;color:var(--leise);font-weight:600;text-align:center;pointer-events:none;z-index:1;line-height:16px}
 .wtage{display:grid;grid-template-columns:28px repeat(7,minmax(0,1fr));text-align:center;font-size:14px;font-weight:700;color:var(--leise);padding:0 4px 4px}
+/* Wetter */
+#wetter{background:none;padding:6px 8px;margin:2px -8px 0;width:calc(100% + 16px);text-align:left;min-height:0;display:block;font-weight:600}#wetter:empty{display:none}
+.wj{display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.2}.wj small{display:block;font-weight:400;font-size:13px;color:var(--leise)}.wi{flex:none;width:26px;height:26px}.wj .wi{width:36px;height:36px}
+.wstd{display:flex;justify-content:space-between;margin-top:8px;font-size:13px}.wstd span{display:grid;justify-items:center;gap:1px}.wstd small{font-weight:400;font-size:12px;color:var(--leise)}
+.wband{display:flex;gap:14px;overflow-x:auto;padding:4px 0 12px;margin-bottom:6px;font-weight:600;font-size:15px}.wband span{display:grid;justify-items:center;gap:3px;flex:none;min-width:44px}.wband small{font-weight:400;font-size:13px;color:var(--leise)}.nass{color:var(--blau)!important}
+.wtag{display:grid;grid-template-columns:86px 30px 1fr auto;gap:10px;align-items:center;min-height:46px;border-top:1px solid var(--linie);font-weight:600}.wtag small{font-weight:400;font-size:14px}
+.wzeile{width:100%;display:flex;align-items:center;gap:10px;background:var(--feld);text-align:left;margin-bottom:12px;padding:6px 12px}.wzeile small{font-weight:400;color:var(--leise);margin-left:auto}
 /* Tag */
 .tagsicht{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
 .ganz{display:grid;gap:6px;margin-bottom:12px}.ganz .ev{min-height:44px;display:flex;align-items:center;gap:10px;font-size:15px}.ganz .ev>span:first-child{flex:1}.ganz .bilder{margin:0}
@@ -161,7 +168,7 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding
 #meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;width:max-content;max-width:min(92vw,460px);z-index:60}dialog #meldung{position:sticky;left:auto;bottom:0;transform:none;margin:14px auto 0;max-width:100%}#meldung:empty,#stand:empty{display:none}
 #stand{padding:8px 22px;font-size:14px;font-weight:600;background:var(--feld)}
 .hinweis{background:var(--feld);border-radius:14px;padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.hinweis span{flex:1 1 240px}
-@media(max-width:1100px) and (min-width:701px){body{grid-template-columns:92px minmax(0,1fr)}aside{padding:14px 6px}aside .uhrzeit{padding:0 0 8px;text-align:center;font-size:13px}aside .uhrzeit .zahl{font-size:24px}nav button{flex-direction:column;gap:2px;font-size:13px;padding:6px 0;min-height:58px;justify-content:center}}
+@media(max-width:1100px) and (min-width:701px){body{grid-template-columns:92px minmax(0,1fr)}aside{padding:14px 6px}aside .uhrzeit{padding:0 0 8px;text-align:center;font-size:13px}aside .uhrzeit .zahl{font-size:24px}#wetter .wstd,#wetter small{display:none}#wetter .wj{flex-direction:column;gap:0;font-size:15px}nav button{flex-direction:column;gap:2px;font-size:13px;padding:6px 0;min-height:58px;justify-content:center}}
 @media(max-width:700px){dialog.blatt{width:100vw;max-width:100vw;height:94dvh;max-height:94dvh;margin:auto 0 0;border-radius:20px 20px 0 0}.nurbreit,aside .zuletzt{display:none!important}.nurschmal{display:inline-grid!important;place-items:center;min-width:44px;padding:0!important}.nurschmal svg{width:22px;height:22px}}
 @media(max-width:1300px) and (min-width:701px){main.kal .kopf{gap:8px}main.kal .kopf h1{font-size:28px}main.kal .kopf button{padding:0 11px}}
 @media(max-width:1000px){.tagsicht{grid-template-columns:minmax(0,1fr)}.neben{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}}
@@ -182,7 +189,7 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding
 </style>
 </head>
 <body>
-<aside><div class="uhrzeit"><span class="zahl" id="uhr"></span><span id="wetter"></span></div><nav id="nav" aria-label="Bereiche"></nav></aside>
+<aside><div class="uhrzeit"><span class="zahl" id="uhr"></span><button id="wetter" data-a="wetterZeigen" aria-label="Wettervorhersage öffnen"></button></div><nav id="nav" aria-label="Bereiche"></nav></aside>
 <div id="seite"><div id="stand" role="status">Wird geladen …</div><main id="inhalt"></main></div>
 <div id="meldung" role="alert"></div>
 <dialog id="dlg"></dialog>
@@ -341,7 +348,8 @@ const tagSicht = d => {
     return `<button class="ev ${z ? 'flach' : ''}" lang="de" data-a="termin" data-i="${i}"${zieh} style="${stil(x.t)};top:${(x.a - ab * 60) / 60 * H + 1}px;height:${h}px;left:calc(52px + (100% - 56px) * ${x.sp / x.n} + 3px);width:calc((100% - 56px) * ${1 / x.n} - 4px)"><span><small>${esc(terminInfo(x.t))}</small>${esc(x.t.t)}</span>${h > 74 ? bilder(x.t.wer) : ''}</button>`; };
   const au = nachDatum(D.aufgaben.filter(a => !a.ok && a.bis && (a.bis === d || (d === heute() && a.bis < d)) && passt(a.wer ? [a.wer] : []))), e = essenAm(d), wt = (tag(d).getDay() + 6) % 7, ro = montag(d) === montag(heute()) ? D.routinen.filter(r => !wer || r.wer === wer) : [];
   const teil = (t, knopf, inhalt) => `<section><h2>${t}${knopf}</h2>${inhalt}</section>`;
-  return `<div class="tagsicht"><div>${ganz.length ? `<div class="ganz">${ganz.map(evKnopf).join('')}</div>` : ''}
+  const we = wTag(d);
+  return `<div class="tagsicht"><div>${we ? `<button class="wzeile" data-a="wetterZeigen">${wIcon(we.c)}<span>${WETTER(we.c)[0].replace(/^./, x => x.toUpperCase())}, ${we.tief}° bis ${we.hoch}°</span><small>${we.n} % ${wNass(we.c)}</small></button>` : ''}${ganz.length ? `<div class="ganz">${ganz.map(evKnopf).join('')}</div>` : ''}
     <div class="uhren" style="--h:${H}px" data-h="${H}" data-ab="${ab}" data-ziel="zeit:${d}">${Array.from({ length: zu - ab }, (_, i) => p2(ab + i) + ':00').map(u => `<div class="std"><span>${u}</span><button data-a="terminNeu" data-w="${d}" data-von="${u}" aria-label="Neuer Termin um ${u} Uhr"></button></div>`).join('')}${l.map(ev).join('')}${jetzt >= 0 ? `<div class="jetzt" style="top:${(jetzt - ab * 60) / 60 * H}px"></div>` : ''}</div></div>
     <div class="neben">
     ${teil('Aufgaben', '<button class="klein" data-n="todos">Alle</button>', au.map(a => { const i = D.aufgaben.indexOf(a), t = [a.wer || 'Allgemein', a.bis < d ? faellig(a) : ''].filter(Boolean).join(' · '); return `<div class="aufg">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}<small class="${a.bis < d ? 'spaet' : ''}">${esc(t)}</small></button></div>`; }).join('') || leer('Nichts fällig.'))}
@@ -592,6 +600,12 @@ const AKT = {
   zugangWeg(e) { ruf('zugangWeg', e.w).then(zugaenge, x => melde(x.message)); },
   kopiere() { navigator.clipboard.writeText($('#zLink').value).then(() => melde('Link kopiert.'), () => $('#zLink').select()); },
   probe() { probe = true; S = BEISPIEL(); rechne(); $('#dlg').close(); male(); },
+  wetterZeigen() {
+    const s = wStunden(), l = Array.from({ length: 7 }, (_, i) => wTag(plus(heute(), i))).filter(Boolean); if (!l.length) return;
+    dialog(`<h2>Wetter in ${esc(ortW.n)}</h2><div class="wband">${s.slice(0, 24).map((x, i) => `<span><small>${i ? +x.t.slice(11, 13) + ' Uhr' : 'Jetzt'}</small>${wIcon(x.c, x.tag)}${x.g}°<small class="${x.n >= 30 ? 'nass' : ''}">${x.n} %</small></span>`).join('')}</div>
+    ${l.map(x => `<div class="wtag"><span>${x.d === heute() ? 'Heute' : schoen(x.d, { weekday: 'long' })}</span>${wIcon(x.c)}<small class="${x.n >= 30 ? 'nass' : 'leise'}">${x.n} % ${wNass(x.c)}</small><span>${x.tief}° bis ${x.hoch}°</span></div>`).join('')}
+    <p class="leise" style="margin:10px 0 0;font-size:13px">Daten: Open-Meteo.com</p><div class="fuss"><button data-a="zu">Schließen</button></div>`);
+  },
   rahmenAn() { zeigeRahmen(); }, ort() { dialog(`<form data-f="ort" class="maske"><h2 class="breit" style="margin:0">Wetter</h2><label class="breit">Ort oder Postleitzahl<input id="oName" value="${esc(ortW ? ortW.n : '')}" autocomplete="off"></label><p class="leise breit" style="margin:0">Leer lassen, um das Wetter auszublenden.</p>${fuss(false)}</form>`); },
   fotoWeg(e) { fotos.weg(+e.i).then(male); }, fotosWeg() { frage(`Alle ${fotos.l.length} Fotos aus dem Bilderrahmen entfernen? In deiner Mediathek bleiben sie erhalten.`, () => fotos.leeren().then(male), 'Entfernen'); },
   zu() { $('#dlg').close(); }, ja() { $('#dlg').close(); if (ja) ja(); }
@@ -780,13 +794,34 @@ fotos.oeffne().then(wachbleiben);
 /* Uhr, Wetter für den eingestellten Ort, Aktualisierung */
 const uhr = () => $('#uhr').textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 let ortW = lies('ort', null);
-const wetter = () => !ortW ? $('#wetter').textContent = '' : fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ortW.lat}&longitude=${ortW.lon}&current=temperature_2m,weather_code&timezone=auto`).then(r => r.json()).then(x => { const c = x.current.weather_code; $('#wetter').textContent = `${Math.round(x.current.temperature_2m)}°, ${c === 0 ? 'klar' : c < 3 ? 'heiter' : c === 3 ? 'bedeckt' : c < 50 ? 'Nebel' : c < 70 ? 'Regen' : c < 80 ? 'Schnee' : c < 83 ? 'Schauer' : c < 90 ? 'Schneeschauer' : 'Gewitter'}`; }).catch(() => {});
+/* Wetter: Vorhersage von Open-Meteo, bleibt für offline gespeichert */
+let W = lies('wetter', null);
+const WETTER = c => c === 0 ? ['klar', 'klar'] : c < 3 ? ['heiter', 'heiter'] : c === 3 ? ['bedeckt', 'wolke'] : c < 50 ? ['Nebel', 'nebel'] : c < 58 ? ['Niesel', 'regen'] : c < 70 ? ['Regen', 'regen'] : c < 80 ? ['Schnee', 'schnee'] : c < 83 ? ['Schauer', 'regen'] : c < 90 ? ['Schneeschauer', 'schnee'] : ['Gewitter', 'blitz'];
+const wNass = c => WETTER(c)[1] === 'schnee' ? 'Schnee' : 'Regen';
+const wIcon = (c, tagsueber = 1) => {
+  const a = WETTER(c)[1], wolke = (f, y = 0) => `<path transform="translate(0 ${y})" d="M8 25a5.500 5.500 0 01-.6-11A8 8 0 0123 12.500a6.300 6.300 0 01.7 12.500z" fill="${f}"/>`, strahl = (x, y, l) => `<g stroke="#f5a800" stroke-width="2.200" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(w => `<path d="M${x} ${y - l}v-3" transform="rotate(${w} ${x} ${y})"/>`).join('')}</g>`;
+  const mond = '<path d="M20.500 21.500A10 10 0 0112.500 6a10.500 10.500 0 1012 13.500 9 9 0 01-4 2z" fill="#7a86c8"/>', tropfen = (f, l) => `<g stroke="${f}" stroke-width="2.200" stroke-linecap="round">${l}</g>`;
+  const b = { klar: tagsueber ? '<circle cx="16" cy="16" r="6.500" fill="#ffc22e"/>' + strahl(16, 16, 9.5) : mond, heiter: (tagsueber ? '<circle cx="21" cy="11" r="5.500" fill="#ffc22e"/>' + strahl(21, 11, 7.5) : '<g transform="translate(9 -3) scale(.75)">' + mond + '</g>') + wolke('#b4c1c9', 3), wolke: wolke('#cdd6db', -4) + wolke('#9fb0ba', 2), nebel: wolke('#b4c1c9', -4) + tropfen('#8fa1ab', '<path d="M6 25h18M9 29h14"/>'),
+    regen: wolke('#9fb0ba', -4) + tropfen('#2f86c9', '<path d="M10 25l-1.500 4M16 25l-1.500 4M22 25l-1.500 4"/>'), schnee: wolke('#b4c1c9', -4) + '<g fill="#6fb3dc"><circle cx="10" cy="25.500" r="1.800"/><circle cx="16" cy="28.500" r="1.800"/><circle cx="22" cy="25.500" r="1.800"/></g>', blitz: wolke('#8797a2', -4) + '<path d="M17 19l-5 7h4l-1.500 5 5.500-7h-4z" fill="#f5a800"/>' }[a];
+  return `<svg class="wi" viewBox="0 0 32 32" role="img" aria-label="${WETTER(c)[0]}">${b}</svg>`;
+};
+/* Alle Stunden ab jetzt, dazu der Wert für die laufende Stunde */
+const wStunden = () => { if (!W || !ortW || W.ort !== ortW.n) return []; const j = heute() + 'T' + p2(new Date().getHours()) + ':00', h = W.h, k = h.time.indexOf(j); return k < 0 ? [] : h.time.slice(k).map((t, i) => ({ t, g: Math.round(h.temperature_2m[k + i]), c: h.weather_code[k + i], n: h.precipitation_probability[k + i] || 0, tag: h.is_day[k + i] })); };
+const wTag = d => { if (!W || !ortW || W.ort !== ortW.n) return null; const k = W.d.time.indexOf(d); return k < 0 ? null : { d, c: W.d.weather_code[k], hoch: Math.round(W.d.temperature_2m_max[k]), tief: Math.round(W.d.temperature_2m_min[k]), n: W.d.precipitation_probability_max[k] || 0 }; };
+const wetterMalen = () => {
+  const s = wStunden(), t = wTag(heute()), e = $('#wetter'); if (!s.length) { e.innerHTML = ''; return; }
+  const n = s[0]; e.innerHTML = `<span class="wj">${wIcon(n.c, n.tag)}<span>${n.g}°<small>${t ? `${t.tief}° bis ${t.hoch}°` : WETTER(n.c)[0]}</small></span></span><span class="wstd">${[3, 6, 9, 12].filter(i => s[i]).map(i => `<span><small>${s[i].t.slice(11, 16)}</small>${wIcon(s[i].c, s[i].tag)}${s[i].g}°</span>`).join('')}</span>`;
+};
+const wetter = () => {
+  wetterMalen(); if (!ortW) return; const o = ortW;
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(x => { if (ortW !== o) return; const neu = !wTag(heute()); W = { ort: o.n, h: x.hourly, d: x.daily }; schreib('wetter', W); wetterMalen(); if (neu && ansicht === 'kalender' && kal === 'tag' && !tippt()) male(); }).catch(() => {});
+};
 const tippt = () => $('#dlg').open || !!zug || $$('main input:not([type=number]):not([type=checkbox]):not([type=file])').some(e => e.value);
 $('#dlg').addEventListener('close', () => setTimeout(() => { if (wartet && !tippt()) { rechne(); male(); } }));
 let letzterTag = heute();
 setInterval(() => { uhr(); if (heute() !== letzterTag) { if (tagK === letzterTag) tagK = heute(); letzterTag = heute(); if (!tippt()) { rechne(); male(); } else wartet = true; abgleich(); } }, 10000);
 setInterval(() => { if (kal === 'tag' && ansicht === 'kalender' && tagK === heute() && !tippt() && !$('#rahmen').open) male(); }, 60000);
-setInterval(() => { if (!document.hidden) abgleich(); }, 60000); setInterval(wetter, 18e5);
+setInterval(() => { if (!document.hidden) abgleich(); }, 60000); setInterval(wetter, 18e5); setInterval(wetterMalen, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) abgleich(); }); addEventListener('online', abgleich); addEventListener('offline', () => { online = false; status(); });
 
 /* Beispieldaten für die Vorschau */
