@@ -149,6 +149,7 @@ dialog.blatt{padding:0;background:var(--feld);width:min(94vw,520px)}
 .twer label{display:grid;justify-items:center;gap:5px;padding:9px 2px;border-radius:14px;border:2px solid transparent;font-size:14px;font-weight:600;cursor:pointer}.twer input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}
 .twer label:has(:checked){background:color-mix(in srgb,var(--p,#9aa7ad) 18%,var(--bg));border-color:var(--p,#9aa7ad)}.twer label:has(:focus-visible){outline:3px solid var(--blau)}.twer .bild{width:44px;height:44px;font-size:19px}
 .tz{display:flex;align-items:center;gap:10px;min-height:58px;border-top:1px solid var(--linie);font-weight:600}.tz:first-child{border:0}.tz>span:first-child{flex:1}
+[hidden]{display:none!important}.stage{display:flex;gap:4px;justify-content:flex-end;flex:0 1 286px}.stage label{position:relative;flex:1 1 0;max-width:42px;cursor:pointer}.stage input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}.stage span{display:grid;place-items:center;height:42px;border-radius:12px;background:var(--feld);font-size:14px}.stage :checked+span{background:var(--knopf);color:var(--bg)}.stage :focus-visible+span{outline:3px solid var(--blau)}.serie{margin:0;padding:0 0 14px}.qr{display:block;width:min(100%,300px);margin:6px auto 14px;border-radius:16px;background:#fff}.einwer{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:0 0 16px}.einwer button{display:grid;justify-items:center;gap:6px;padding:12px 4px;height:auto}.einwer .bild{width:52px;height:52px;font-size:21px}.schritte{margin:0 0 16px;padding-left:22px;list-style:decimal}.schritte li{display:list-item;border:0;padding:0;margin:0 0 10px;min-height:0}
 .tz input,.tz select{width:auto;border:0;background:var(--feld);max-width:62%}.tz input[type=text]{flex:1 1 60%;max-width:none}.tz input[type=time]{min-width:92px}
 .schalter{appearance:none;-webkit-appearance:none;width:54px!important;min-height:32px!important;height:32px;border-radius:99px!important;background:#cfd6da!important;padding:0!important;position:relative;cursor:pointer;flex:none}.schalter::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}.schalter:checked{background:var(--knopf)!important}.schalter:checked::after{left:25px}
 .tfarbe{display:flex;gap:5px;justify-content:flex-end}.tfarbe input{appearance:none;-webkit-appearance:none;width:34px;min-height:34px;height:34px;border-radius:50%;background:var(--p);padding:0;border:3px solid var(--bg);cursor:pointer}.tfarbe input:checked{box-shadow:0 0 0 3px var(--ink)}.tfarbe input.auto{background:conic-gradient(#ffb61e 0 25%,#1f77b4 0 50%,#a56bd6 0 75%,#ec5f96 0)}
@@ -244,6 +245,8 @@ let ich = '', D = null, ansicht = 'kalender', extra = null, wer = '', kal = 'mon
 const lies = (k, v) => { try { const x = JSON.parse(localStorage.getItem('familie.' + k)); return x === null ? v : x; } catch (e) { return v; } };
 const schreib = (k, v) => { try { localStorage.setItem('familie.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const ausLink = () => { const m = location.hash.match(/^#v=([\w-]+)$/); if (!m) return null; try { const x = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); return gueltig(x) ? x : null; } catch (e) { return null; } };
+const alsLink = v => '#v=' + btoa(JSON.stringify({ api: v.api, code: v.code })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const einladung = (location.hash.match(/^#e=([\w-]{20,})\.(\w{32})$/) || []).slice(1);
 const gueltig = x => x && /^https:\/\/script\.google\.com\/[\w\/.-]+\/exec$/.test(x.api) && /^\w{31,}$/.test(x.code);
 ich = lies('ich', ''); kal = lies('kal', 'monat'); let V = ausLink() || lies('verbindung', null), S = lies('stand', null), Q = lies('offen', []), Z = lies('zeit', 0), online = true, beschaeftigt = false, wartet = false;
 let probe = location.protocol === 'file:' && !V;
@@ -259,7 +262,7 @@ const post = async daten => {
   } finally { clearTimeout(t); }
 };
 /* Fragen, die nur online gehen */
-const ruf = async (name, ...a) => probe ? (name === 'kalenderAlle' ? [{ id: 'g', name: 'Geburtstage' }, { id: 'a@example.com', name: 'Privat' }, { id: 'k', name: 'Kita', fremd: true }] : name === 'kalenderAuswahl' ? [{ id: 'a@example.com', name: 'Privat' }] : name === 'zugangListe' ? [{ name: 'Tom', kennung: 'beispiel' }] : Promise.reject(new Error('In der Vorschau nicht möglich.'))) : (await post({ frage: name, args: a })).antwort;
+const ruf = async (name, ...a) => probe ? (name === 'kalenderAlle' ? [{ id: 'g', name: 'Geburtstage' }, { id: 'a@example.com', name: 'Privat' }, { id: 'k', name: 'Kita', fremd: true }] : name === 'kalenderAuswahl' ? [{ id: 'a@example.com', name: 'Privat' }] : name === 'zugangListe' ? [{ name: 'Tom', kennung: 'beispiel' }] : name === 'einladungNeu' ? { t: 'beispiel'.repeat(4) } : name === 'einladungStatus' ? 'offen' : Promise.reject(new Error('In der Vorschau nicht möglich.'))) : (await post({ frage: name, args: a })).antwort;
 
 const rechne = () => {
   wartet = false; extra = null;
@@ -381,7 +384,7 @@ const SEITEN = {
       <label class="tz"><span>App startet mit</span>${sel('gIch', [['', 'Kalender'], ...D.personen.map(p => [esc(p.name), 'Seite von ' + esc(p.name)])], esc(ich))}</label>
       <label class="tz"><span>Kalender zeigt zuerst</span>${sel('gKal', [['tag', 'Tag'], ['woche', 'Woche'], ['monat', 'Monat']], lies('kal', 'monat'))}</label>
       <div class="tz"><span>Wetter für</span><button data-a="ort">${ortW ? esc(ortW.n) : 'Ort wählen'}</button></div></section>
-    <section><h2>Geräte und Zugänge</h2><p class="leise">Hier lädst du weitere Personen und Geräte ein oder sperrst ein verlorenes Gerät.</p><button data-a="geraete">Zugänge verwalten</button></section>
+    <section><h2>Geräte und Zugänge</h2><p class="leise">Neues Handy oder Tablet? QR-Code anzeigen, mit der Kamera scannen, fertig. Ein verlorenes Gerät sperrst du unter „Zugänge verwalten".</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="haupt" data-a="einladen">Gerät hinzufügen</button><button data-a="geraete">Zugänge verwalten</button></div></section>
     </div>`;
   },
   kalender() {
@@ -504,6 +507,15 @@ const FARBEN = ['#e4572e', '#f2a03d', '#3a9d6e', '#2f9bb3', '#5b6fc9'];
 /* Kalender, in die ein Termin gelegt werden kann */
 const zielKal = () => [...(D.familie ? [{ id: D.familie, name: 'Familie' }] : []), ...D.personen.filter(p => p.kal && p.kal !== 'neu').map(p => ({ id: p.kal, name: p.name })), ...(D.kalender || []).filter(k => !k.fremd)];
 const terminWer = () => $('[data-sonder=alle]').checked ? D.personen.map(p => p.name) : $$('[data-wer]:checked').map(x => x.dataset.wer);
+/* Serientermine: Abstände, Wochentage und Ende */
+const WDH = ['täglich', 'wöchentlich', 'alle 2 Wochen', 'alle 3 Wochen', 'alle 4 Wochen', 'monatlich', 'jährlich'], abstand = x => x === 'wöchentlich' ? 1 : +((/^alle (\d) Wochen$/.exec(x || '') || [])[1] || 0);
+const serienTage = (a, von, bis) => {
+  const l = [], n = abstand(a.wdh), grenze = a.wende && a.wende < bis ? a.wende : bis, rein = d => { if (d >= von && d >= a.d && d <= grenze) l.push(d); };
+  if (n) { const wt = a.wtage && a.wtage.length ? a.wtage : [(tag(a.d).getDay() + 6) % 7]; for (let m = montag(a.d); m <= grenze; m = plus(m, 7 * n)) wt.forEach(i => rein(plus(m, i))); }
+  else if (a.wdh === 'täglich') for (let d = a.d; d <= grenze; d = plus(d, 1)) rein(d);
+  else { const s = tag(a.d), k = a.wdh === 'jährlich' ? 12 : 1; for (let i = 0; i < 1200; i += k) { const d = new Date(s.getFullYear(), s.getMonth() + i, s.getDate()); if (iso(d) > grenze) break; if (d.getDate() === s.getDate()) rein(iso(d)); } }
+  return l;
+};
 const zielListe = t => {
   const e = $('#tKal'); if (!e) return; const wahl = e.options.length ? e.value : t.ziel || '', wer = terminWer(), p = wer.length === 1 && person(wer[0]), q = !t.ziel && (D.kalender || []).find(k => k.id === t.kal);
   e.innerHTML = `<option value="">Automatisch (${esc(q ? q.name : p && p.kal ? p.name : 'Familie')})</option>` + zielKal().map(k => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join(''); e.value = wahl;
@@ -511,13 +523,17 @@ const zielListe = t => {
 const terminMaske = t => {
   offen = t; const alle = t.wer.length > 1 && t.wer.length === D.personen.length, h = p2(Math.min(22, new Date().getHours() + 1)), ganz = t.id ? t.ganz : false;
   const kreis = (art, name, wert, an, p) => `<label style="${p ? farbe(p.farbe) : ''}"><input type="checkbox" ${art}="${esc(wert)}"${an ? ' checked' : ''}>${p ? bild(p) : `<span class="bild" style="--p:#dfe5e7;--pt:#5f6b74">${name === 'Alle' ? '<svg viewBox="0 0 24 24" width="62%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7M6 9.500V20h12V9.500"/></svg>' : '<svg viewBox="0 0 24 24" width="50%" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><path d="M5 12h14"/></svg>'}</span>`}${esc(name)}</label>`;
+  const zt = t.serie ? ' data-zeit' : '';
   dialog(`<form data-f="termin"><div class="tkopf"><button type="button" data-a="zu">Abbrechen</button><h2>${t.id ? 'Termin' : 'Neuer Termin'}</h2><button class="haupt">Speichern</button></div>
+  ${t.serie ? '<div class="tblock"><div class="tz"><span>Serientermin</span><span class="wahl"><button type="button" data-a="umfang" data-w="einer" aria-pressed="true">Nur dieser</button><button type="button" data-a="umfang" data-w="alle" aria-pressed="false">Ganze Serie</button></span></div><p class="leise serie" id="tSerie" hidden>Titel, Personen, Farbe, Ort und Erinnerung gelten dann für alle Termine der Serie. Für andere Tage oder Uhrzeiten die Serie bitte löschen und neu anlegen.</p></div>' : ''}
   <div class="tblock"><input id="tTitel" value="${esc(t.t)}" placeholder="Titel" aria-label="Titel" required autocomplete="off"><textarea id="tBesch" placeholder="Beschreibung" aria-label="Beschreibung">${esc(t.besch)}</textarea></div>
   <div class="tblock"><div class="twer" role="group" aria-label="Für wen">${kreis('data-sonder', 'Ohne', 'ohne', !t.wer.length)}${kreis('data-sonder', 'Alle', 'alle', alle)}${D.personen.map(p => kreis('data-wer', p.name, p.name, !alle && t.wer.includes(p.name), p)).join('')}</div></div>
-  <div class="tblock"><label class="tz"><span>Ganztägig</span><input id="tGanz" type="checkbox" class="schalter" role="switch"${ganz ? ' checked' : ''}></label>
-  <div class="tz"><span>Beginn</span><input id="tTag" type="date" aria-label="Beginn, Tag" value="${t.d}" required><input id="tVon" type="time" aria-label="Beginn, Uhrzeit" value="${t.von || h + ':00'}"></div>
-  <div class="tz"><span>Ende</span><input id="tTagBis" type="date" aria-label="Ende, Tag" value="${t.dbis}" required><input id="tBis" type="time" aria-label="Ende, Uhrzeit" value="${t.bis || p2(+h + 1) + ':00'}"></div>
-  ${t.id ? (t.serie ? '<p class="leise">Gehört zu einer Serie. Geändert wird nur dieser eine Termin.</p>' : '') : `<label class="tz"><span>Wiederholen</span><select id="tWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], '', 'nie')}</select></label>`}
+  <div class="tblock"><label class="tz"${zt}><span>Ganztägig</span><input id="tGanz" type="checkbox" class="schalter" role="switch"${ganz ? ' checked' : ''}></label>
+  <div class="tz"${zt}><span>Beginn</span><input id="tTag" type="date" aria-label="Beginn, Tag" value="${t.d}" required><input id="tVon" type="time" aria-label="Beginn, Uhrzeit" value="${t.von || h + ':00'}"></div>
+  <div class="tz"${zt}><span>Ende</span><input id="tTagBis" type="date" aria-label="Ende, Tag" value="${t.dbis}" required><input id="tBis" type="time" aria-label="Ende, Uhrzeit" value="${t.bis || p2(+h + 1) + ':00'}"></div>
+  ${t.serie ? '' : `<label class="tz"><span>Wiederholen</span><select id="tWdh">${opt(WDH, '', 'nie')}</select></label>
+  <div class="tz" id="tTage" hidden><span>An</span><div class="stage" role="group" aria-label="Wochentage">${TAGE.map((x, i) => `<label><input type="checkbox" data-wt="${i}"><span>${x}</span></label>`).join('')}</div></div>
+  <div class="tz" id="tEndet" hidden><span>Endet</span><select id="tEndArt" aria-label="Serie endet"><option value="">nie</option><option value="1">am</option></select><input id="tWende" type="date" aria-label="Letzter Tag der Serie" hidden></div>`}
   <label class="tz"><span>Erinnern</span><select id="tErin"></select></label>
   <label class="tz"><span>Ort</span><input id="tOrt" type="text" value="${esc(t.ort)}" placeholder="optional" autocomplete="off"></label>
   ${!t.serie && zielKal().length > 1 ? '<label class="tz"><span>Kalender</span><select id="tKal"></select></label>' : ''}</div>
@@ -527,8 +543,13 @@ const terminMaske = t => {
   const S1 = x => $(`[data-sonder=${x}]`), P1 = $$('[data-wer]');
   $('.twer').onchange = e => { const x = e.target; if (x.dataset.sonder) { x.checked = true; P1.forEach(y => y.checked = false); S1(x.dataset.sonder === 'alle' ? 'ohne' : 'alle').checked = false; } else { S1('alle').checked = false; S1('ohne').checked = !P1.some(y => y.checked); if (P1.length > 1 && P1.every(y => y.checked)) { P1.forEach(y => y.checked = false); S1('alle').checked = true; } } zielListe(t); };
   zielListe(t);
-  let vorher = t.d; const tagB = $('#tTagBis');
-  $('#tTag').onchange = e => { if (!e.target.value) return; if (tagB.value) tagB.value = plus(tagB.value, diff(vorher, e.target.value)); vorher = e.target.value; };
+  const wt = d => (tag(d).getDay() + 6) % 7; let vorher = t.d; const tagB = $('#tTagBis');
+  $('#tTag').onchange = e => { if (!e.target.value) return; if (tagB.value) tagB.value = plus(tagB.value, diff(vorher, e.target.value)); const an = $$('[data-wt]:checked'); if (an.length === 1 && +an[0].dataset.wt === wt(vorher)) { an[0].checked = false; $(`[data-wt="${wt(e.target.value)}"]`).checked = true; } vorher = e.target.value; };
+  if (!t.serie) {
+    $(`[data-wt="${wt(t.d)}"]`).checked = true;
+    const zeig = () => { const x = $('#tWdh').value; $('#tTage').hidden = !abstand(x); $('#tEndet').hidden = !x; const m = $('#tEndArt').value; $('#tWende').hidden = !m; $('#tWende').required = !!(x && m); if (m && !$('#tWende').value) $('#tWende').value = plus($('#tTag').value || t.d, 91); };
+    $('#tWdh').onchange = $('#tEndArt').onchange = zeig;
+  }
   const min = x => +x.slice(0, 2) * 60 + +x.slice(3); let vonAlt = $('#tVon').value;
   $('#tVon').onchange = e => { const v = e.target.value, b = $('#tBis'); if (!v) return; if (tagB.value === $('#tTag').value && b.value) { const n = Math.min(1439, min(v) + Math.max(5, min(b.value) - min(vonAlt))); b.value = p2(Math.floor(n / 60)) + ':' + p2(n % 60); } vonAlt = v; };
   const art = erst => { const g = $('#tGanz').checked, l = ERINNERN[g ? 'ganz' : 'zeit'], w0 = erst ? t.erinnern ?? -1 : -1; ['#tVon', '#tBis'].forEach(x => { $(x).hidden = g; $(x).required = !g; }); $('#tErin').innerHTML = (l.some(x => x[0] === w0) ? l : [...l, [w0, w0 + ' Minuten vorher']]).map(x => `<option value="${x[0]}"${x[0] === w0 ? ' selected' : ''}>${x[1]}</option>`).join(''); };
@@ -567,7 +588,9 @@ const AKT = {
     const q = (D.kalender || []).find(k => k.id === t.kal); dialog(`<h2>${esc(t.t)}</h2><p style="margin:0 0 8px;font-weight:600">${schoen(t.d)}${t.dbis > t.d ? ' bis ' + schoen(t.dbis) : ''}${t.ganz ? '' : ', ' + t.von + ' bis ' + t.bis}</p>${t.ort ? `<p>${esc(t.ort)}</p>` : ''}${t.besch ? `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.besch)}</p>` : ''}${bilder(t.wer)}<p class="leise">Aus dem Kalender „${esc(q ? q.name : 'Google')}". Er gehört einem anderen Konto, deshalb lässt sich der Termin hier nur ansehen.</p><div class="fuss"><button data-a="zu">Schließen</button></div>`);
   },
   terminNeu(e) { terminMaske({ t: '', wer: wer ? [wer] : [], d: e.w, dbis: e.w, von: e.von || '', bis: e.von ? p2(Math.min(23, +e.von.slice(0, 2) + 1)) + (e.von < '23' ? ':00' : ':59') : '', ort: '', besch: '', erinnern: -1, farbe: '' }); },
-  terminWeg() { const t = offen; frage(`„${t.t}" am ${schoen(t.d)} löschen?`, () => tu('terminWeg', t.kal, t.id, t.d)); },
+  umfang(e) { $$('[data-a=umfang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === e.w)); $$('[data-zeit]').forEach(x => x.hidden = e.w === 'alle'); $('#tSerie').hidden = e.w !== 'alle'; },
+  serieWeg(e) { const t = offen; $('#dlg').close(); tu(e.w === 'alle' ? 'serieWeg' : 'terminWeg', t.kal, t.id, t.d); },
+  terminWeg() { const t = offen; if (t.serie) return dialog(`<h2 style="margin:0 0 6px">„${esc(t.t)}" löschen?</h2><p class="leise" style="margin:0 0 14px">Die ganze Serie zu löschen entfernt auch die vergangenen Termine.</p><div style="display:grid;gap:10px"><button data-a="serieWeg" data-w="einer">Nur ${schoen(t.d)}</button><button class="weg" data-a="serieWeg" data-w="alle">Ganze Serie</button><button data-a="zu">Abbrechen</button></div>`); frage(`„${t.t}" am ${schoen(t.d)} löschen?`, () => tu('terminWeg', t.kal, t.id, t.d)); },
   todoA(e) { todoA = e.w; male(); }, todoP(e) { todoP = e.w; male(); $('#seite').scrollTop = 0; }, abhaken(e) { const a = D.aufgaben[+e.i]; fertig(a, !a.ok); },
   aufgabe(e) { aufgabeMaske(D.aufgaben[+e.i]); }, aufgabeWeg() { const a = offen; frage(`„${a.t}" löschen?`, () => tu('aufgabeWeg', a.z, a.t)); },
   erledigt() { const a = offen; $('#dlg').close(); fertig(a, !a.ok); },
@@ -596,6 +619,9 @@ const AKT = {
   zuTodo(e) { todoP = e.w; todoA = 'liste'; gehe('todos'); }, zuEinkauf(e) { liste = e.w; gehe('einkauf'); }, zuListe(e) { offL = e.w; gehe('listen'); },
   person(e) { personMaske(D.personen[+e.i] || { name: '', farbe: '#0f766e', kal: '', foto: '' }); },
   personWeg() { const p = offen; frage(`${p.name} entfernen? Termine und Aufgaben bleiben erhalten.`, () => { if (wer === p.name) wer = ''; tu('personWeg', p.z, p.name); }, 'Entfernen'); },
+  einladen() { dialog(`<h2>Gerät hinzufügen</h2><p class="leise">Für wen ist das neue Gerät?</p><div class="einwer">${D.personen.map(p => `<button data-a="einladenFuer" data-w="${esc(p.name)}" style="${farbe(p.farbe)}">${bild(p)}${esc(p.name)}</button>`).join('')}</div><form data-f="einladen" class="maske"><label class="breit">Oder etwas anderes<input id="eName" placeholder="Wand-Tablet, Oma" required autocomplete="off"></label><div class="fuss breit"><button type="button" data-a="zu">Abbrechen</button><button class="haupt">QR-Code zeigen</button></div></form>`); document.activeElement.blur(); },
+  einladenFuer(e) { qrZeigen(e.w); },
+  installieren() { if (installFrage) installFrage.prompt(); },
   geraete() { dialog('<h2>Geräte und Zugänge</h2><p class="leise">Wird geladen …</p>'); ruf('zugangListe').then(zugaenge, e => { $('#dlg').close(); melde(online ? e.message : 'Zugänge lassen sich nur online verwalten.'); }); },
   zugangWeg(e) { ruf('zugangWeg', e.w).then(zugaenge, x => melde(x.message)); },
   kopiere() { navigator.clipboard.writeText($('#zLink').value).then(() => melde('Link kopiert.'), () => $('#zLink').select()); },
@@ -614,11 +640,56 @@ const fertig = (a, ok) => { if (ok && a.wdh && a.bis) tu('aufgabeHaken', a.z, a.
 
 const w = id => document.getElementById(id).value.trim();
 const zugaenge = l => dialog(`<h2>Geräte und Zugänge</h2><p class="leise">Jeder Zugang öffnet alles in der App. Gib den Link nur an die Person weiter, für die er gedacht ist.</p><ul>${l.map(z => `<li><span class="t">${esc(z.name)}</span>${V && V.code.startsWith(z.kennung) ? '<span class="leise">dieses Gerät</span>' : `<button class="klein" data-a="zugangWeg" data-w="${esc(z.kennung)}">Sperren</button>`}</li>`).join('')}</ul><form data-f="zugang" class="maske" style="margin-top:14px"><label class="breit">Neuer Zugang für<input id="zuName" placeholder="Anna, Wand-Tablet" required autocomplete="off"></label><div class="fuss breit"><button type="button" data-a="zu">Schließen</button><button class="haupt">Link erstellen</button></div></form>`);
-const verbinden = () => dialog(`<form data-f="verbinden" class="maske"><h2 class="breit" style="margin:0">App verbinden</h2><p class="leise breit" style="margin:0">Hast du einen Einladungslink bekommen? Dann füge ihn hier ein.</p><label class="breit">Einladungslink<input id="vLink" autocomplete="off" autocapitalize="off"></label><p class="leise breit" style="margin:0">Beim allerersten Gerät trägst du stattdessen die beiden Angaben aus Google Apps Script ein.</p><label class="breit">Adresse der Web-App<input id="vApi" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off"></label><label class="breit">Zugangscode<input id="vCode" autocomplete="off" autocapitalize="off"></label><div class="fuss breit"><button type="button" data-a="probe">Vorschau ansehen</button><button class="haupt">Verbinden</button></div></form>`);
+/* Neue Geräte per QR-Code: Der Code gilt einmal und zehn Minuten, das neue Gerät tauscht ihn gegen einen eigenen Zugang */
+const qrLaden = () => window.qrcode ? Promise.resolve() : new Promise((ok, nein) => { const x = document.createElement('script'); x.src = 'qr.js'; x.onload = ok; x.onerror = () => nein(new Error('Der QR-Code lässt sich nur online erstellen.')); document.head.append(x); });
+const qrBild = text => { const q = window.qrcode(0, 'M'); q.addData(text, 'Byte'); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`; return `<svg class="qr" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR-Code zum Verbinden"><path d="${d}" fill="#000"/></svg>`; };
+const qrZeigen = async name => {
+  dialog('<h2>Gerät hinzufügen</h2><p class="leise">QR-Code wird erstellt …</p>');
+  try {
+    await qrLaden(); const x = await ruf('einladungNeu', name), id = ((V ? V.api : 'https://script.google.com/macros/s/beispielbeispielbeispiel/exec').match(/\/macros\/s\/([\w-]+)\/exec$/) || [])[1];
+    if (!id) throw new Error('Mit dieser Adresse geht es nur über „Zugänge verwalten".');
+    if (!$('#dlg').open) return;
+    dialog(`<h2>QR-Code für ${esc(name)}</h2>${qrBild(location.href.split('#')[0] + '#e=' + id + '.' + x.t)}<p style="text-align:center;font-weight:600;margin:0 0 4px" id="qrText" data-t="${x.t}">Mit der Kamera des neuen Geräts scannen und den Link antippen.</p><p class="leise" style="text-align:center">Gilt einmal und zehn Minuten lang. Zeig ihn nur Personen, die alles in der App sehen dürfen.</p><div class="fuss"><button data-a="zu">Abbrechen</button></div>`);
+    const da = () => $('#dlg').open && $('#qrText') && $('#qrText').dataset.t === x.t;
+    const frag = async () => {
+      if (!da()) return; let s = 'offen'; try { s = await ruf('einladungStatus', x.t); } catch (e) {}
+      if (!da()) return;
+      if (s === 'offen') return setTimeout(frag, 3000);
+      dialog(s === 'benutzt' ? `<h2>${esc(name)} ist verbunden</h2><p>Das neue Gerät lädt jetzt eure Daten.</p><div class="fuss"><button data-a="einladen">Noch ein Gerät</button><button class="haupt" data-a="zu">Fertig</button></div>` : '<h2>QR-Code abgelaufen</h2><p>Bitte einen neuen erstellen.</p><div class="fuss"><button data-a="zu">Schließen</button><button class="haupt" data-a="einladen">Neuer QR-Code</button></div>');
+    };
+    setTimeout(frag, 3000);
+  } catch (e) { $('#dlg').close(); melde(e.dort || e.zugang || !(e instanceof TypeError || e.name === 'AbortError') ? e.message : 'Geräte lassen sich nur online hinzufügen.'); }
+};
+let installFrage = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installFrage = e; if ($('#instKnopf')) $('#instKnopf').hidden = false; });
+const beitreten = async () => {
+  dialog('<h2>Willkommen</h2><p class="leise">Dieses Gerät wird verbunden …</p>');
+  const api = `https://script.google.com/macros/s/${einladung[0]}/exec`; let x;
+  try { x = await (await fetch(api, { method: 'POST', body: JSON.stringify({ einladung: einladung[1] }) })).json(); } catch (e) { return dialog('<h2>Keine Verbindung</h2><p>Bitte prüfe das Internet und lade die Seite neu.</p>'); }
+  if (!x.code) return dialog(`<h2>QR-Code nicht mehr gültig</h2><p>Er gilt nur einmal und zehn Minuten lang. Lass dir auf einem verbundenen Gerät unter Einstellungen, „Gerät hinzufügen" einen neuen zeigen und scanne ihn wieder mit der Kamera.</p>`);
+  V = { api, code: x.code }; schreib('verbindung', V); online = true;
+  /* Der Link in der Adresszeile gehört ab jetzt diesem Gerät: So bleibt die App auch auf dem Home-Bildschirm verbunden */
+  history.replaceState(null, '', alsLink(V));
+  await abgleich();
+  const hallo = S && S.personen.some(p => p.name === x.name) ? x.name : '';
+  const fest = matchMedia('(display-mode: standalone)').matches || navigator.standalone, apfel = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  dialog(`<h2>Verbunden${hallo ? `, hallo ${esc(hallo)}` : ''}!</h2>${fest ? '<p>Du kannst direkt loslegen.</p>' : apfel ? '<p>Noch ein Schritt, dann hast du die App wie jede andere auf dem Home-Bildschirm:</p><ol class="schritte"><li>Unten oder oben auf <b>Teilen</b> tippen, das Quadrat mit dem Pfeil. Manchmal steckt es hinter den drei Punkten.</li><li><b>Zum Home-Bildschirm</b> wählen und bestätigen.</li></ol>' : '<p>Noch ein Schritt: Leg die App auf deinen Startbildschirm. Falls hier kein Knopf dafür erscheint, findest du das im Menü des Browsers unter „App installieren" oder „Zum Startbildschirm".</p>'}<div class="fuss">${fest || apfel ? '' : `<button data-a="installieren" id="instKnopf"${installFrage ? '' : ' hidden'}>App installieren</button>`}<button class="haupt" data-a="zu">Los geht's</button></div>`);
+};
+const verbinden = () => dialog(`<form data-f="verbinden" class="maske"><h2 class="breit" style="margin:0">App verbinden</h2><p class="leise breit" style="margin:0">Am einfachsten geht es per QR-Code: Auf einem verbundenen Gerät Einstellungen, „Gerät hinzufügen" öffnen und den Code mit der Kamera dieses Geräts scannen.</p><p class="leise breit" style="margin:0">Oder füge hier einen Einladungslink ein.</p><label class="breit">Einladungslink<input id="vLink" autocomplete="off" autocapitalize="off"></label><p class="leise breit" style="margin:0">Beim allerersten Gerät trägst du stattdessen die beiden Angaben aus Google Apps Script ein.</p><label class="breit">Adresse der Web-App<input id="vApi" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off"></label><label class="breit">Zugangscode<input id="vCode" autocomplete="off" autocapitalize="off"></label><div class="fuss breit"><button type="button" data-a="probe">Vorschau ansehen</button><button class="haupt">Verbinden</button></div></form>`);
 const FORM = {
-  zugang() { const n = w('zuName'); ruf('zugangNeu', n).then(x => { const u = location.href.split('#')[0] + '#v=' + btoa(JSON.stringify({ api: V.api, code: x.code })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); dialog(`<h2>Link für ${esc(n)}</h2><p class="leise">Auf dem anderen Gerät öffnen und zum Home-Bildschirm hinzufügen.</p><input id="zLink" readonly value="${esc(u)}"><div class="fuss" style="margin-top:14px"><button data-a="zu">Fertig</button><button class="haupt" data-a="kopiere">Link kopieren</button></div>`); }, e => melde(e.message)); },
+  einladen() { qrZeigen(w('eName')); return false; },
+  zugang() { const n = w('zuName'); ruf('zugangNeu', n).then(x => { const u = location.href.split('#')[0] + alsLink({ api: V.api, code: x.code }); dialog(`<h2>Link für ${esc(n)}</h2><p class="leise">Auf dem anderen Gerät öffnen und zum Home-Bildschirm hinzufügen.</p><input id="zLink" readonly value="${esc(u)}"><div class="fuss" style="margin-top:14px"><button data-a="zu">Fertig</button><button class="haupt" data-a="kopiere">Link kopieren</button></div>`); }, e => melde(e.message)); },
   verbinden() { const m = w('vLink').match(/#v=([\w-]+)/); let x = null; try { x = m ? JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))) : { api: w('vApi'), code: w('vCode') }; } catch (e) {} if (!gueltig(x)) { setTimeout(() => { verbinden(); melde('Diese Angaben stimmen nicht.'); }); return; } V = x; schreib('verbindung', V); online = true; S = S || null; male(); abgleich(); },
-  termin() { const t = offen, g = $('#tGanz').checked, a = { t: w('tTitel'), besch: w('tBesch'), wer: terminWer(), ziel: $('#tKal') ? $('#tKal').value : t.ziel || '', d: w('tTag'), dbis: w('tTagBis'), von: g ? '' : w('tVon'), bis: g ? '' : w('tBis'), ort: w('tOrt'), erinnern: +w('tErin'), farbe: $('[name=tFarbe]:checked').value, wdh: t.id ? '' : w('tWdh') }; return t.id ? tu('terminAendern', t.kal, t.id, t.d, a) : tu('terminNeu', { ...a, lid: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }); },
+  termin() {
+    const t = offen, g = $('#tGanz').checked, a = { t: w('tTitel'), besch: w('tBesch'), wer: terminWer(), ziel: $('#tKal') ? $('#tKal').value : t.ziel || '', d: w('tTag'), dbis: w('tTagBis'), von: g ? '' : w('tVon'), bis: g ? '' : w('tBis'), ort: w('tOrt'), erinnern: +w('tErin'), farbe: $('[name=tFarbe]:checked').value, wdh: t.serie ? '' : w('tWdh') };
+    if (t.serie && $('[data-a=umfang][data-w=alle]').getAttribute('aria-pressed') === 'true') return tu('serieAendern', t.kal, t.id, t.d, a);
+    if (a.wdh) {
+      if (g && a.dbis > a.d) return melde('Eine ganztägige Serie geht nur mit einem Tag pro Termin. Bitte Beginn und Ende auf denselben Tag stellen.'), false;
+      if (abstand(a.wdh)) { a.wtage = $$('[data-wt]:checked').map(x => +x.dataset.wt); if (!a.wtage.length) return melde('Bitte mindestens einen Wochentag wählen.'), false; const n = [0, 1, 2, 3, 4, 5, 6].find(k => a.wtage.includes((tag(plus(a.d, k)).getDay() + 6) % 7)); a.d = plus(a.d, n); a.dbis = plus(a.dbis, n); }
+      a.wende = $('#tEndArt').value ? w('tWende') : ''; if (a.wende && a.wende < a.d) return melde('Die Serie endet vor dem ersten Termin.'), false;
+    }
+    return t.id ? tu('terminAendern', t.kal, t.id, t.d, a) : tu('terminNeu', { ...a, lid: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) });
+  },
   aufgabe() { const a = offen; return tu('aufgabeAendern', a.z, a.t, { t: w('aText'), wer: w('aWer'), bis: w('aBis'), wdh: w('aWdh'), notiz: w('aNotiz'), ok: a.ok }); },
   aufgabeNeu(f) { return tu('aufgabeNeu', { t: f.elements[0].value.trim(), wer: f.dataset.w, bis: '', wdh: '', notiz: '' }); },
   einkaufNeu: () => tu('einkaufNeu', artikel(w('sArtikel')).map(a => ({ ...a, liste }))),
@@ -641,6 +712,7 @@ document.addEventListener('submit', ev => {
   const f = ev.target, imDlg = f.closest('dialog');
   if (f.dataset.f === 'termin' && (w('tTagBis') < w('tTag') || (!$('#tGanz').checked && w('tTagBis') === w('tTag') && w('tBis') <= w('tVon')))) return melde('Das Ende liegt vor dem Beginn.');
   const p = FORM[f.dataset.f](f);
+  if (p === false) return;
   if (imDlg) $('#dlg').close();
   if (!p) return;
   if (!imDlg) f.reset();
@@ -849,6 +921,7 @@ const lokal = (P, name, a) => {
   const wo = (l, k = 't') => { let i = l.findIndex(x => x.z === a[0] && x[k] === a[1]); return i < 0 ? l.findIndex(x => x[k] === a[1]) : i; };
   const an = (l, fn, k) => { const i = wo(l, k); if (i >= 0) fn(l[i]); }, weg = (l, k) => { const i = wo(l, k); if (i >= 0) l.splice(i, 1); };
   const fix = x => ({ ...x, dbis: x.dbis > x.d ? x.dbis : x.d, ganz: !x.von, bis: x.von && !x.bis ? p2(Math.min(23, +x.von.slice(0, 2) + 1)) + x.von.slice(2) : x.von ? x.bis : '' });
+  const neuT = (x, id) => (x.wdh ? serienTage(x, P.termine.von, P.termine.bis) : [x.d]).forEach(d => L.push(fix({ ...x, d, dbis: plus(d, diff(x.d, x.dbis > x.d ? x.dbis : x.d)), id, kal: 'lokal', serie: !!x.wdh })));
   const termin = () => L.findIndex(t => t.id === a[1] && t.d === a[2]);
   const naechste = (s, w) => { const d = tag(s), m = k => iso(new Date(d.getFullYear(), d.getMonth() + k, Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth() + k + 1, 0).getDate()))), f = { 'täglich': k => plus(s, k), 'wöchentlich': k => plus(s, 7 * k), 'monatlich': m, 'jährlich': k => m(12 * k) }[w]; let k = 1; while (f && f(k) <= h) k++; return f ? f(k) : s; };
   const F = {
@@ -865,7 +938,8 @@ const lokal = (P, name, a) => {
     zustaendig: () => { if (a[1]) P.zu[a[0]] = a[1]; else delete P.zu[a[0]]; },
     kalenderAnlegen: () => { P.termine.status = 'ok'; P.personen.forEach(p => { if (!p.kal) p.kal = 'neu'; }); }, familieKalender: () => { P.familie = a[0]; P.termine.status = 'ok'; },
     kalenderDazu: () => { P.kalender = P.kalender || []; const k = P.kalender.find(x => x.id === a[0].id); if (k) Object.assign(k, a[0]); else P.kalender.push({ ...a[0], fremd: false }); }, kalenderRaus: () => { P.kalender = (P.kalender || []).filter(x => x.id !== a[0]); P.termine.liste = L.filter(t => t.kal !== a[0]); },
-    terminNeu: () => L.push(fix({ ...a[0], id: a[0].lid, kal: 'lokal', serie: false })), terminAendern: () => { const i = termin(); if (i >= 0) Object.assign(L[i], fix(a[3])); }, terminWeg: () => { const i = termin(); if (i >= 0) L.splice(i, 1); }
+    terminNeu: () => neuT(a[0], a[0].lid), terminAendern: () => { const i = termin(); if (i < 0) return; if (a[3].wdh && !L[i].serie) { L.splice(i, 1); neuT(a[3], a[1]); } else Object.assign(L[i], fix(a[3])); }, terminWeg: () => { const i = termin(); if (i >= 0) L.splice(i, 1); },
+    serieAendern: () => L.filter(t => t.id === a[1]).forEach(t => { const { t: titel, besch, wer, ort, erinnern, farbe } = a[3]; Object.assign(t, { t: titel, besch, wer, ort, erinnern, farbe }); }), serieWeg: () => { P.termine.liste = L.filter(t => t.id !== a[1]); }
   };
   if (F[name]) F[name]();
 };
@@ -873,7 +947,10 @@ if (probe) S = BEISPIEL();
 if (S) rechne();
 if (ich && D && person(ich)) ansicht = 'personen';
 uhr(); male(); wetter();
-if (!V && !probe) verbinden(); else abgleich();
+if (einladung.length && !probe) {
+  if (!V) beitreten();
+  else ruf('zugangListe').then(() => { history.replaceState(null, '', alsLink(V)); melde('Dieses Gerät ist schon verbunden.'); abgleich(); }, e => { if (e.zugang) beitreten(); else abgleich(); });
+} else if (!V && !probe) verbinden(); else abgleich();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   /* Neue Version: stündlich nachsehen und in einer ruhigen Minute neu laden, damit auch das Wandgerät aktuell bleibt */
   const hatte = !!navigator.serviceWorker.controller; let neuDa = false;
