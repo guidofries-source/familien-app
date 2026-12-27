@@ -80,7 +80,7 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .tagkopf{display:flex;align-items:center}.tagkopf .auf{flex:1;background:none;padding:0 4px;text-align:left;font-weight:600;color:var(--leise);display:flex;gap:6px;align-items:baseline}.tagkopf .auf b{font:600 24px Fredoka,sans-serif;color:var(--ink)}.tagkopf .plus{min-width:36px;padding:0;background:none;color:var(--leise);font-size:20px}
 /* Einstellungen */
 .einst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start}.einst>section{border:1px solid var(--linie);border-radius:18px;padding:18px}.einst h2{margin-bottom:6px}.einst .leise{margin:0 0 12px}
-.kz{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--linie);font-weight:600}.kz>span:nth-child(2){flex:1}.kz small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
+.kz{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--linie);font-weight:600}.kz>span:nth-child(2){flex:1}.kz small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.tz .fwahl{width:64px!important;min-width:64px;height:44px;min-height:44px;padding:4px!important;flex:none!important;background:var(--feld);border-radius:12px;border:1px solid var(--linie)}.fwahl::-webkit-color-swatch-wrapper{padding:0}.fwahl::-webkit-color-swatch{border:0;border-radius:8px}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
 .abgl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sanft);border-radius:14px;padding:10px 12px;margin-bottom:10px}.abgl span{flex:1 1 150px;font-weight:600}.abgl button{background:var(--bg)}
 .nurschmal{display:none!important}@media(min-width:701px){.nurhandy{display:none}}
 @media(display-mode:standalone) and (max-width:700px){main>.kopf:first-child{margin-top:14px}}
@@ -337,7 +337,9 @@ const bild = (p, g = '') => { const foto = /^data:image\/jpeg;base64,[A-Za-z0-9+
 const ALLE = (g = '') => `<span class="bild ${g}" style="--p:#dfe5e7;--pt:#5f6b74"><svg viewBox="0 0 24 24" width="62%" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9.500V20h12V9.500"/></svg></span>`;
 const bilder = l => { const p = l.map(person).filter(Boolean); return p.length ? `<span class="bilder">${p.map(x => bild(x)).join('')}</span>` : ''; };
 const passt = (l, t) => !wer || (t && t.fest) || l.includes(wer);
-const stil = t => farbe(t.farbe) ? 'background:' + zart(t.farbe) : pf(t.wer);
+/* Termine ohne Person: Farbe aus den Einstellungen, gilt für alle Geräte */
+const GEB = /geburtstag|birthday|🎂/i, ohneF = art => { const f = D && D.zu['app:farbe:' + art]; return farbe(f) ? f : '#f2a03d'; };
+const stil = t => farbe(t.farbe) ? 'background:' + zart(t.farbe) : pf(t.wer) || 'background:' + zart(ohneF(GEB.test(t.t) ? 'geburtstag' : 'ohne'));
 const leer = t => `<p class="leise">${t}</p>`;
 const opt = (l, w, erste) => (erste ? `<option value="">${erste}</option>` : '') + l.map(x => `<option${x === w ? ' selected' : ''}>${esc(x)}</option>`).join('');
 const haken = (akt, i, ok, name) => `<button class="haken" data-a="${akt}" data-i="${i}" aria-pressed="${ok}" aria-label="${esc(name)} erledigt"><i></i></button>`;
@@ -395,7 +397,7 @@ const hTag = d => amTag(d, () => true).sort((a, b) => b.ganz - a.ganz || ((a.d <
 const hKarten = d => {
   const P = D.personen.slice().sort((a, b) => (b.name === ich) - (a.name === ich)), L = hTag(d).filter(t => !t.fest), bek = t => t.wer.filter(person), fuerAlle = t => !bek(t).length || (P.length > 2 && bek(t).length === P.length), alle = L.filter(fuerAlle);
   const k = P.map(p => { const l = L.filter(t => !fuerAlle(t) && t.wer.includes(p.name)); if (!l.length) return ''; return `<section class="hk" style="${farbe(p.farbe)}"><button class="hw" data-a="zuPerson" data-w="${esc(p.name)}">${bild(p, 'gross')}<span>${esc(p.name)}</span></button>${l.map(t => hEv(t, d)).join('')}</section>`; }).join('');
-  return `<div class="hks">${alle.length ? `<section class="hk"><div class="hw">${ALLE('gross')}<span>Alle</span></div>${alle.map(t => hEv(t, d)).join('')}</section>` : ''}${k}</div>${L.length ? '' : leer('Keine Termine.')}`;
+  return `<div class="hks">${alle.length ? `<section class="hk" style="${farbe(ohneF('ohne'))}"><div class="hw">${ALLE('gross')}<span>Alle</span></div>${alle.map(t => hEv(t, d)).join('')}</section>` : ''}${k}</div>${L.length ? '' : leer('Keine Termine.')}`;
 };
 const hWetter = d => {
   const w = wTag(d); if (!w) return !ortW && !probe && D.zu['app:ort'] !== '-' ? '<button class="wzeile" data-a="ort">' + wIcon(2) + '<span>Wetter anzeigen</span><small>Ort wählen</small></button>' : '';
@@ -426,10 +428,13 @@ const SEITEN = {
     return `<div class="kopf"><h1>Einstellungen</h1></div><div class="einst">
     <section><h2>Kalender</h2><p class="leise">Diese Google Kalender zeigt die App für alle an.</p>
       <div class="abgl"><span id="abglText">${abglText()}</span><button data-a="jetztAbgleichen">Jetzt abgleichen</button></div>
-      ${zeile('#0c756b', 'Familie', T.status === 'fehlt' ? 'noch nicht angelegt' : 'gemeinsame Termine', T.status === 'fehlt' ? '<button class="haupt" data-a="kalenderAnlegen">Anlegen</button>' : '<button class="klein" data-a="familieWahl">Ändern</button>')}
+      ${zeile(ohneF('ohne'), 'Familie', T.status === 'fehlt' ? 'noch nicht angelegt' : 'gemeinsame Termine', T.status === 'fehlt' ? '<button class="haupt" data-a="kalenderAnlegen">Anlegen</button>' : '<button class="klein" data-a="familieWahl">Ändern</button>')}
       ${D.personen.map((p, i) => zeile(p.farbe, p.name, T.ohne.includes(p.name) ? 'kein Zugriff auf den Kalender' : p.kal ? 'eigener Kalender' : 'nutzt den Familienkalender', `<button class="klein" data-a="person" data-i="${i}">${p.kal ? 'Ändern' : 'Einrichten'}</button>`)).join('')}
       ${(D.kalender || []).map((k, i) => zeile(k.farbe || (person(k.wer) || {}).farbe, k.name, (T.ohne.includes(k.name) ? 'kein Zugriff' : k.wer ? 'für ' + k.wer : 'für alle') + (k.fremd ? ', nur ansehen' : ''), `<button class="klein" data-a="kalender" data-i="${i}">Ändern</button>`)).join('')}
       <p style="margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px">${D.personen.some(p => !p.kal) ? '<button data-a="kalenderAnlegen">Fehlende Kalender anlegen</button>' : ''}<button class="haupt" data-a="kalenderPlus">Kalender hinzufügen</button></p></section>
+    <section><h2>Farben</h2><p class="leise">Für Termine, die keiner Person zugeordnet sind. Gilt auf allen Geräten.</p>
+      ${[['ohne', 'Termine ohne Person'], ['geburtstag', 'Geburtstage']].map(([a, n]) => `<label class="tz"><span>${n}</span><input id="f_${a}" class="fwahl" type="color" value="${ohneF(a)}"></label>`).join('')}
+      <p class="leise" style="margin:8px 0 0">Die Farbe einer Person änderst du oben bei der Person. Einzelne Termine können im Termin selbst eine eigene Farbe bekommen.</p></section>
     <section><h2>Bilderrahmen</h2><p class="leise">Nach einer Pause zeigt dieses Gerät eure Fotos. Antippen führt zurück zur App. Die Fotos bleiben auf diesem Gerät.</p>
       <label class="tz"><span>Startet nach</span>${sel('rNach', [[0, 'nie'], [1, '1 Minute'], [3, '3 Minuten'], [5, '5 Minuten'], [10, '10 Minuten'], [30, '30 Minuten']], R.nach)}</label>
       <label class="tz"><span>Jedes Foto bleibt</span>${sel('rTakt', [[5, '5 Sekunden'], [10, '10 Sekunden'], [20, '20 Sekunden'], [30, '30 Sekunden'], [60, '1 Minute'], [300, '5 Minuten'], [900, '15 Minuten']], R.takt)}</label>
@@ -964,6 +969,7 @@ const rahmenLesen = () => { R = { ...R, nach: +w('rNach'), takt: +w('rTakt'), na
 document.addEventListener('change', async ev => {
   const f = ev.target.id;
   if (['rNach', 'rTakt', 'rNacht', 'rTermine', 'rVon', 'rBis'].includes(f)) { rahmenLesen(); if (f === 'rNacht') male(); return; }
+  if (/^f_(ohne|geburtstag)$/.test(f)) { if (farbe(ev.target.value)) tu('zustaendig', 'app:farbe:' + f.slice(2), ev.target.value); return; }
   if (f === 'gStart') { startS = ev.target.value; return schreib('start', startS); }
   if (f === 'gKal') { kal = ev.target.value; return schreib('kal', kal); }
   if (ev.target.id !== 'rFotos') return;
