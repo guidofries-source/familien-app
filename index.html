@@ -470,13 +470,12 @@ const heuteSeite = () => {
   const teil = (t, knopf, inhalt) => `<section><h2>${t}${knopf}</h2>${inhalt}</section>`;
   const au = nachDatum(D.aufgaben.filter(a => !a.ok && a.bis && a.bis <= (abend ? m : h))), offenA = D.aufgaben.filter(a => !a.ok).length - au.length;
   const E = [...(std < 15 ? [[h, 'mittag', 'Heute Mittag']] : []), ...(std < 21 ? [[h, 'abend', 'Heute Abend']] : []), ...(abend ? [[m, 'mittag', 'Morgen Mittag'], [m, 'abend', 'Morgen Abend']] : [])].map(([d, f, t]) => { const e = essenAm(d), k = D.zu['essen:' + d + '|' + f]; return e ? `<button class="zeig" data-a="platz" data-w="${d}|${f}"><span><small>${t}${k ? ', ' + esc(k) + ' kocht' : ''}</small>${e[f] ? esc(e[f]) : 'noch offen'}</span></button>` : ''; }).join('');
-  const listenE = [...new Set(D.einkauf.filter(a => !a.ok).map(a => a.liste))], ro = D.routinen.filter(r => !r.tage[wtag()]);
+  const listenE = [...new Set(D.einkauf.filter(a => !a.ok).map(a => a.liste))];
   return `<div class="kopf mitrad"><h1>${std < 11 ? 'Guten Morgen' : std < 18 ? 'Hallo zusammen' : 'Guten Abend'}</h1><button class="haupt nurbreit" data-a="terminNeu" data-w="${h}">Neuer Termin</button>${GLOCKE()}${RAD()}</div>
   <div class="hseite"><div>${abend ? `${noch.length ? kopf('Heute noch', h) + kurz(noch) : ''}${kopf('Morgen', m)}${hWetter(m)}${hKarten(m)}` : `${kopf('Heute', h)}${hWetter(h)}${hKarten(h)}${kopf('Morgen', m)}${mo.length ? kurz(mo) : leer('Keine Termine.')}`}</div>
   <div class="neben">${teil('Essen', '<button class="klein" data-n="rezepte">Plan</button>', E || leer('Heute ist alles gegessen.'))}
   ${teil('Aufgaben', '<button class="klein" data-n="todos">Alle</button>', (au.map(a => { const i = D.aufgaben.indexOf(a), p = person(a.wer), t = [a.wer || 'Allgemein', a.bis === h ? '' : faellig(a)].filter(Boolean).join(' · '); return `<div class="aufg" style="${p ? farbe(p.farbe) : ''}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${prioP(a)}<small class="${a.bis < h ? 'spaet' : ''}">${esc(t)}</small></button></div>`; }).join('') || leer('Heute ist nichts fällig.')) + (offenA ? `<p class="leise" style="margin:8px 0 0">${offenA} weitere offen, ohne Termin oder später.</p>` : ''))}
-  ${listenE.length ? teil('Einkauf', '', listenE.map(l => { const n = D.einkauf.filter(a => a.liste === l && !a.ok).length; return `<button class="zeig" data-a="zuEinkauf" data-w="${esc(l)}"><span>${esc(l)}<small>${n} Artikel offen</small></span></button>`; }).join('')) : ''}
-  ${teil('Routinen', '<button class="klein" data-n="routinen">Alle</button>', ro.map(r => { const i = D.routinen.indexOf(r), p = person(r.wer); return `<div class="aufg" style="${p ? farbe(p.farbe) : ''}"><button class="haken" data-a="routine" data-i="${i}" data-t="${wtag()}" aria-pressed="false" aria-label="${esc(r.t)}"><i></i></button><button data-a="routine" data-i="${i}" data-t="${wtag()}">${esc(r.t)}<small>${esc(r.wer)}</small></button></div>`; }).join('') || leer(D.routinen.length ? 'Für heute alles geschafft.' : 'Noch keine Routinen.')).replace('<section>', `<section${D.routinen.length ? '' : ' class="nurhandy"'}>`)}</div></div>`;
+  ${listenE.length ? teil('Einkauf', '', listenE.map(l => { const n = D.einkauf.filter(a => a.liste === l && !a.ok).length; return `<button class="zeig" data-a="zuEinkauf" data-w="${esc(l)}"><span>${esc(l)}<small>${n} Artikel offen</small></span></button>`; }).join('')) : ''}</div></div>`;
 };
 const SEITEN = {
   heute: heuteSeite,
@@ -757,7 +756,7 @@ const AKT = {
   liOffen(e) { offL = e.w; male(); }, liNeu() { dialog('<form data-f="liNeu" class="maske"><label class="breit">Name der Liste<input id="liName" placeholder="Urlaub 2027" required autocomplete="off"></label>' + fuss() + '</form>'); },
   liHaken(e) { const x = D.listen[+e.i]; x.ok = !x.ok; male(); tu('listeHaken', x.z, x.t, x.ok); }, liEintragWeg(e) { const x = D.listen[+e.i]; tu('listeEintragWeg', x.z, x.t); },
   liWeg() { const n = offL; frage(`Liste „${n}" mit allen Einträgen löschen?`, () => { offL = ''; tu('listeWeg', n); }); },
-  liZuTodo(e) { const x = D.listen[+e.i]; tu('aufgabeNeu', { t: x.t, wer: '', bis: '', wdh: '', notiz: x.liste }).then(ok => ok && melde('Liegt jetzt bei den Aufgaben unter „Allgemein".')); },
+  liZuTodo(e) { const x = D.listen[+e.i]; aufgabeMaske({ neu: true, t: x.t, wer: '', bis: '', wdh: '', notiz: x.liste, prio: '' }); },
   essW(e) { essW = +e.i; male(); }, rezept(e) { rezeptMaske(D.rezepte[+e.i] || { t: '', zutaten: '', text: '', portionen: '' }); },
   rezeptWeg() { const r = offen, plan = D.essen.some(e => e.mittag === r.t || e.abend === r.t); frage(`Rezept „${r.t}" ganz löschen?${plan ? ' Im Essensplan bleibt der Name stehen.' : ''}`, () => tu('rezeptWeg', r.z, r.t)); },
   ck() { ckDialog(); if (!ckL.length) $('#ckWas').focus(); },
