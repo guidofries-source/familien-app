@@ -80,7 +80,7 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .tagkopf{display:flex;align-items:center}.tagkopf .auf{flex:1;background:none;padding:0 4px;text-align:left;font-weight:600;color:var(--leise);display:flex;gap:6px;align-items:baseline}.tagkopf .auf b{font:600 24px Fredoka,sans-serif;color:var(--ink)}.tagkopf .plus{min-width:36px;padding:0;background:none;color:var(--leise);font-size:20px}
 /* Einstellungen */
 .einst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start}.einst>section{border:1px solid var(--linie);border-radius:18px;padding:18px}.einst h2{margin-bottom:6px}.einst .leise{margin:0 0 12px}
-.kz{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--linie);font-weight:600}.kz>span:nth-child(2){flex:1}.kz small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.tz .fwahl{width:64px!important;min-width:64px;height:44px;min-height:44px;padding:4px!important;flex:none!important;background:var(--feld);border-radius:12px;border:1px solid var(--linie)}.fwahl::-webkit-color-swatch-wrapper{padding:0}.fwahl::-webkit-color-swatch{border:0;border-radius:8px}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
+.kz{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--linie);font-weight:600}.kz>span:nth-child(2){flex:1}.kz small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.tz .fwahl{width:64px!important;min-width:64px;height:44px;min-height:44px;padding:4px!important;flex:none!important;background:var(--feld);border-radius:12px;border:1px solid var(--linie)}.fwahl::-webkit-color-swatch-wrapper{padding:0}.fwahl::-webkit-color-swatch{border:0;border-radius:8px}.besch{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.besch>span{color:var(--leise);font-size:15px;font-weight:600;margin-right:4px}.besch .chip{position:relative;cursor:pointer}.besch .chip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;min-height:0}.besch .chip:has(:checked){border-color:var(--p,var(--knopf));background:color-mix(in srgb,var(--p,#9aa7ad) 24%,var(--bg));font-weight:700}.besch .chip:has(:focus-visible){outline:3px solid var(--blau)}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
 .abgl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sanft);border-radius:14px;padding:10px 12px;margin-bottom:10px}.abgl span{flex:1 1 150px;font-weight:600}.abgl button{background:var(--bg)}
 .nurschmal{display:none!important}@media(min-width:701px){.nurhandy{display:none}}
 @media(display-mode:standalone) and (max-width:700px){main>.kopf:first-child{margin-top:14px}}
@@ -304,6 +304,28 @@ const ckHolen = nach => {
   if (probe || !online || !D || !D.cookidoo || Q.length || Date.now() - ckZeit < nach) return; ckZeit = Date.now();
   ruf('cookidooAbgleich').then(x => { if (x.neu) abgleich(); }, e => { if (/abgelaufen/.test(e.message)) { melde(e.message); abgleich(); } });
 };
+/* Mitteilungen auf diesem Gerät */
+const pushKann = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol !== 'file:', PRIVAT = 'familie-privat';
+const pushAktiv = () => pushKann && Notification.permission === 'granted' && !!lies('push', '');
+const pushAnmelden = async () => {
+  const g = await navigator.serviceWorker.ready, k = await ruf('pushSchluessel'), key = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  let s = await g.pushManager.getSubscription();
+  if (s && lies('pushKey', '') !== k) { await s.unsubscribe(); s = null; }
+  s = s || await g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  const c = await caches.open(PRIVAT), alt = await c.match('zugang').then(x => x ? x.json() : {}).catch(() => ({}));
+  const t = await ruf('pushAn', ich, s.endpoint, V.code.slice(0, 8));
+  await c.put('zugang', new Response(JSON.stringify({ api: V.api, code: V.code, name: ich, seit: alt.name === ich && alt.seit || t }))); schreib('pushKey', k); schreib('push', ich + '|' + s.endpoint);
+};
+const pushAbmelden = async () => {
+  await ruf('pushAus', V.code.slice(0, 8)); schreib('push', ''); await caches.delete(PRIVAT);
+  const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (s) await s.unsubscribe();
+};
+/* Hält die Anmeldung aktuell, wenn das Gerät jemand anderem gehört oder der Push-Dienst die Adresse gewechselt hat */
+const pushPflegen = async () => {
+  if (probe || !pushAktiv()) return;
+  try { if (!ich) return await pushAbmelden().then(male); const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s || lies('push', '') !== ich + '|' + s.endpoint) await pushAnmelden(); } catch (e) {}
+};
+let pushZeit = 0;
 async function abgleich() {
   if (probe || !V || beschaeftigt) return;
   beschaeftigt = true; const ops = Q.slice(0, 40); let weiter = false;
@@ -319,13 +341,13 @@ async function abgleich() {
     if (e.zugang) { melde(e.message); verbinden(); } else if (e.dort) melde(e.message);
   }
   beschaeftigt = false; status();
-  if (weiter) abgleich(); else { if (online && S) ortAbgleich(); ckHolen(9e5); }
+  if (weiter) abgleich(); else { if (online && S) ortAbgleich(); if (online && Date.now() - pushZeit > 36e5) { pushZeit = Date.now(); pushPflegen(); } ckHolen(9e5); }
 }
 const status = () => {
   const n = Q.length, zeit = Z ? new Date(Z).toLocaleString('de-DE', heute() === iso(new Date(Z)) ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   $('#stand').textContent = probe ? 'Vorschau mit Beispieldaten. Änderungen werden hier nicht gespeichert.' : !D ? (online ? 'Wird geladen …' : 'Für den ersten Start braucht die App Internet.') : !online ? `Offline, Stand von ${zeit}.${n ? ` ${n} ${n === 1 ? 'Änderung wartet' : 'Änderungen warten'} auf den Abgleich.` : ''}` : '';
 };
-let mt, zurueck = null; const melde = (t, fn) => { zurueck = fn || null; ($('#dlg').open ? $('#dlg') : document.body).append($('#meldung')); $('#meldung').textContent = t; if (fn) $('#meldung').insertAdjacentHTML('beforeend', '<button data-a="zurueck">Rückgängig</button>'); clearTimeout(mt); mt = setTimeout(() => $('#meldung').textContent = '', fn ? 7000 : 4500); };
+let mt, zurueck = null; const melde = (t, fn, knopf = 'Rückgängig') => { zurueck = fn || null; ($('#dlg').open ? $('#dlg') : document.body).append($('#meldung')); $('#meldung').textContent = t; if (fn) $('#meldung').insertAdjacentHTML('beforeend', `<button data-a="zurueck">${esc(knopf)}</button>`); clearTimeout(mt); mt = setTimeout(() => $('#meldung').textContent = '', fn ? 7000 : 4500); };
 
 /* Bausteine */
 const person = n => D.personen.find(p => p.name === n);
@@ -343,6 +365,22 @@ const stil = t => farbe(t.farbe) ? 'background:' + zart(t.farbe) : pf(t.wer) || 
 const leer = t => `<p class="leise">${t}</p>`;
 const opt = (l, w, erste) => (erste ? `<option value="">${erste}</option>` : '') + l.map(x => `<option${x === w ? ' selected' : ''}>${esc(x)}</option>`).join('');
 const haken = (akt, i, ok, name) => `<button class="haken" data-a="${akt}" data-i="${i}" aria-pressed="${ok}" aria-label="${esc(name)} erledigt"><i></i></button>`;
+/* Bescheid geben: zur Wahl stehen alle, die Mitteilungen auf ihrem Gerät eingeschaltet haben */
+const pushLeute = () => (D.push || []).filter(n => n !== ich && person(n));
+const bescheidWahl = () => { const l = pushLeute(); return l.length ? `<div class="besch breit" role="group" aria-label="Bescheid geben"><span>Bescheid geben</span>${l.map(n => `<label class="chip" style="${farbe(person(n).farbe)}"><input type="checkbox" name="besch" value="${esc(n)}">${bild(person(n))}${esc(n)}</label>`).join('')}</div>` : ''; };
+const bescheidAn = () => $$('[name=besch]:checked').map(x => x.value);
+const bescheidSenden = (an, text) => { if (an.length && text) tu('bescheid', ich, an, text); };
+const BTEXT = {
+  termin: () => `${offen.id ? 'Termin geändert' : 'Neuer Termin'}: ${w('tTitel')}, ${schoen(w('tTag'))}${$('#tGanz').checked ? '' : ', ' + w('tVon')}${w('tOrt') ? ', ' + w('tOrt') : ''}`,
+  aufgabe: () => `Aufgabe: ${w('aText')}${w('aBis') ? ', bis ' + schoen(w('aBis')) : ''}${w('aWer') ? ', für ' + w('aWer') : ''}`,
+  platz: () => `Essen am ${schoen(offen.d)}, ${offen.f === 'mittag' ? 'Mittag' : 'Abend'}: ${w('mFrei') || w('mRezept') || 'wieder frei'}${w('mWer') ? ', ' + w('mWer') + ' kocht' : ''}`,
+  ckPlan: () => w('ckTag') ? `Essen am ${schoen(w('ckTag'))}, ${w('ckFeld') === 'mittag' ? 'Mittag' : 'Abend'}: ${offen.t}` : `Neues Rezept: ${offen.t}`,
+  rezept: () => `${offen.z ? 'Rezept geändert' : 'Neues Rezept'}: ${w('zName')}`,
+  zettel: () => `Neues auf der Einkaufsliste „${w('zListe')}"`,
+  aufgabeNeu: f => `Neue Aufgabe: ${f.elements[0].value.trim()}${f.dataset.w ? ', für ' + f.dataset.w : ''}`,
+  einkaufNeu: () => `Einkauf: ${w('sArtikel')}${liste === 'Einkaufszettel' ? '' : ' (' + liste + ')'}`,
+  liEintrag: () => `Liste ${offL}: ${w('liText')}`
+};
 const zuWahl = (was, text) => `<label class="zuwahl">${person(D.zu[was]) ? bild(person(D.zu[was])) : ''}<span>${text}</span><select data-zu="${esc(was)}">${opt(D.personen.map(p => p.name), D.zu[was], 'niemand')}</select></label>`;
 const chips = () => `<div class="chips"><button class="chip" data-a="wer" data-w="" aria-pressed="${!wer}">Alle</button>${D.personen.map(p => `<button class="chip" style="${farbe(p.farbe)}" data-a="wer" data-w="${esc(p.name)}" aria-pressed="${wer === p.name}">${bild(p)}${esc(p.name)}</button>`).join('')}</div>`;
 const alleT = () => extra ? extra.liste : D.termine.liste;
@@ -445,6 +483,8 @@ const SEITEN = {
       ${fotos.l.length ? `<p class="leise" style="margin:4px 0 8px">${fotos.l.length === 1 ? '1 Foto' : fotos.l.length + ' Fotos'}, antippen entfernt eins</p><div class="fotos">${fotos.l.map((f, i) => `<button data-a="fotoWeg" data-i="${i}" aria-label="Foto ${i + 1} entfernen" style="background-image:url(${f.klein})"></button>`).join('')}</div>` : ''}
       <div class="fuss" style="margin-top:14px">${fotos.l.length ? '<button class="weg" data-a="fotosWeg">Alle entfernen</button>' : ''}<button class="haupt" data-a="rahmenAn">Jetzt zeigen</button></div></section>
     <section><h2>Dieses Gerät</h2><p class="leise">Gilt nur hier, nicht auf den anderen Geräten.</p>
+      <label class="tz"><span>Gehört</span>${sel('gIch', [['', 'allen'], ...D.personen.map(p => [esc(p.name), esc(p.name)])], esc(ich))}</label>
+      <div class="tz"><span>Mitteilungen</span>${pushAktiv() ? '<button data-a="pushProbe">Probe</button><button data-a="pushAus">Ausschalten</button>' : '<button data-a="pushEin">Einschalten</button>'}</div>
       <label class="tz"><span>App startet mit</span>${sel('gStart', [['', 'Heute'], ['kalender', 'Kalender'], ...D.personen.map(p => [esc(p.name), 'Seite von ' + esc(p.name)])], esc(startS))}</label>
       <label class="tz"><span>Kalender zeigt zuerst</span>${sel('gKal', [['tag', 'Tag'], ['woche', 'Woche'], ['monat', 'Monat']], lies('kal', 'monat'))}</label>
       <div class="tz"><span>Wetter für</span><button data-a="ort">${ortW ? esc(ortW.n) : 'Ort wählen'}</button></div></section>
@@ -593,7 +633,7 @@ const terminMaske = t => {
   ${t.serie ? '<div class="tblock"><div class="tz"><span>Serientermin</span><span class="wahl"><button type="button" data-a="umfang" data-w="einer" aria-pressed="true">Nur dieser</button><button type="button" data-a="umfang" data-w="alle" aria-pressed="false">Ganze Serie</button></span></div><p class="leise serie" id="tSerie" hidden>Titel, Personen, Farbe, Ort und Erinnerung gelten dann für alle Termine der Serie. Für andere Tage oder Uhrzeiten die Serie bitte löschen und neu anlegen.</p></div>' : ''}
   <div class="tblock"><input id="tTitel" value="${esc(t.t)}" placeholder="Titel" aria-label="Titel" required autocomplete="off"><textarea id="tBesch" placeholder="Beschreibung" aria-label="Beschreibung">${esc(t.besch)}</textarea></div>
   <div class="tblock"><div class="twer" role="group" aria-label="Für wen">${kreis('data-sonder', 'Ohne', 'ohne', !t.wer.length)}${kreis('data-sonder', 'Alle', 'alle', alle)}${D.personen.map(p => kreis('data-wer', p.name, p.name, !alle && t.wer.includes(p.name), p)).join('')}</div></div>
-  <div class="tblock"><label class="tz"${zt}><span>Ganztägig</span><input id="tGanz" type="checkbox" class="schalter" role="switch"${ganz ? ' checked' : ''}></label>
+  ${pushLeute().length ? `<div class="tblock" style="padding:6px 14px">${bescheidWahl()}</div>` : ''}<div class="tblock"><label class="tz"${zt}><span>Ganztägig</span><input id="tGanz" type="checkbox" class="schalter" role="switch"${ganz ? ' checked' : ''}></label>
   <div class="tz"${zt}><span>Beginn</span><input id="tTag" type="date" aria-label="Beginn, Tag" value="${t.d}" required><input id="tVon" type="time" aria-label="Beginn, Uhrzeit" value="${t.von || h + ':00'}"></div>
   <div class="tz"${zt}><span>Ende</span><input id="tTagBis" type="date" aria-label="Ende, Tag" value="${t.dbis}" required><input id="tBis" type="time" aria-label="Ende, Uhrzeit" value="${t.bis || p2(+h + 1) + ':00'}"></div>
   ${t.serie ? '' : `<label class="tz"><span>Wiederholen</span><select id="tWdh">${opt(WDH, '', 'nie')}</select></label>
@@ -621,7 +661,7 @@ const terminMaske = t => {
   $('#tGanz').onchange = () => art(false); art(true);
   if (!t.id && innerWidth > 700) $('#tTitel').focus(); else document.activeElement.blur();
 };
-const aufgabeMaske = a => { offen = a; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">Aufgabe</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Bis<input id="aBis" type="date" value="${a.bis}"></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label><button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>${fuss('aufgabeWeg')}</form>`); };
+const aufgabeMaske = a => { offen = a; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">Aufgabe</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Bis<input id="aBis" type="date" value="${a.bis}"></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label><button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>${bescheidWahl()}${fuss('aufgabeWeg')}</form>`); };
 /* Cookidoo: Die Anmeldung läuft einmal über das eigene Skript, das Passwort wird weder hier noch dort gespeichert. */
 const ckId = r => (/^https:\/\/cookidoo\.de\/recipes\/recipe\/de-DE\/(r\d+)/m.exec(r.text || '') || [])[1];
 const ckFehler = e => e.dort || e.zugang ? e.message : 'Cookidoo geht nur online.';
@@ -632,7 +672,7 @@ const ckDialog = () => {
     <div class="fuss" style="align-items:center"><span class="leise" style="margin:0 auto 0 0;flex:1 1 200px">${D.cookidoo ? 'Mit Cookidoo verbunden. Der Wochenplan gleicht sich in beide Richtungen ab.' : 'Noch nicht verbunden. Geplantes steht nur in dieser App.'}</span>${D.cookidoo ? '<button data-a="ckTrennen">Trennen</button>' : '<button data-a="ckLogin">Cookidoo verbinden</button>'}<button data-a="zu">Schließen</button></div>`);
 };
 const ckTreffer = () => ckL.map((x, i) => `<button data-a="ckWahl" data-i="${i}"><i${/^https:\/\/assets\.tmecosys\.com\/[\w\/.,:%-]+$/.test(x.bild) ? ` style="background-image:url(${x.bild})"` : ''}></i><span>${esc(x.t)}<small>${[x.min ? ckMin(x.min) : '', x.note ? x.note.toFixed(1).replace('.', ',') + ' von 5' : ''].filter(Boolean).join(', ')}</small></span></button>`).join('');
-const rezeptMaske = r => { offen = r; dialog(`<form data-f="rezept" class="maske"><h2 class="breit" style="margin:0">${r.z ? 'Rezept' : 'Neues Rezept'}</h2><label class="breit">Name<input id="zName" value="${esc(r.t)}" required autocomplete="off"></label><label class="breit">Zutaten, eine pro Zeile<textarea id="zZutaten" placeholder="150 g Bulgur&#10;1 Dose Mais&#10;Petersilie">${esc(r.zutaten)}</textarea></label><label class="breit">Zubereitung<textarea id="zText">${esc(r.text)}</textarea></label><label>Portionen<input id="zPort" value="${esc(r.portionen)}" autocomplete="off"></label>${ckId(r) ? `<a class="breit" style="font-weight:700;color:var(--knopf);padding:10px 0" href="https://cookidoo.de/recipes/recipe/de-DE/${ckId(r)}" target="_blank" rel="noopener noreferrer">In Cookidoo öffnen</a>` : ''}${fuss(r.z && 'rezeptWeg')}</form>`); };
+const rezeptMaske = r => { offen = r; dialog(`<form data-f="rezept" class="maske"><h2 class="breit" style="margin:0">${r.z ? 'Rezept' : 'Neues Rezept'}</h2><label class="breit">Name<input id="zName" value="${esc(r.t)}" required autocomplete="off"></label><label class="breit">Zutaten, eine pro Zeile<textarea id="zZutaten" placeholder="150 g Bulgur&#10;1 Dose Mais&#10;Petersilie">${esc(r.zutaten)}</textarea></label><label class="breit">Zubereitung<textarea id="zText">${esc(r.text)}</textarea></label><label>Portionen<input id="zPort" value="${esc(r.portionen)}" autocomplete="off"></label>${ckId(r) ? `<a class="breit" style="font-weight:700;color:var(--knopf);padding:10px 0" href="https://cookidoo.de/recipes/recipe/de-DE/${ckId(r)}" target="_blank" rel="noopener noreferrer">In Cookidoo öffnen</a>` : ''}${bescheidWahl()}${fuss(r.z && 'rezeptWeg')}</form>`); };
 const personMaske = p => {
   offen = p; const zeig = l => { const k = [...l]; if (p.kal && !k.some(x => x.id === p.kal)) k.unshift({ id: p.kal, name: 'Zugeordneter Kalender' }); $('#pKal').innerHTML = `<option value="">kein eigener, nur Familienkalender</option><option value="neu">neuen Google Kalender anlegen</option>` + k.map(x => `<option value="${esc(x.id)}"${x.id === p.kal ? ' selected' : ''}>${esc(x.name)}</option>`).join('') + '<option value="id">freigegebenen Kalender per ID eintragen</option>'; };
   dialog(`<form data-f="person" class="maske"><h2 class="breit" style="margin:0">${p.z ? esc(p.name) : 'Neue Person'}</h2><label>Name<input id="pName" value="${esc(p.name)}" required autocomplete="off"></label><label>Farbe<br><input id="pFarbe" type="color" value="${esc(p.farbe)}"></label><label class="breit">Foto<input id="pFoto" type="file" accept="image/*"></label><label class="breit">Kalender im Google-Konto<select id="pKal"></select></label><label class="breit" id="pIdFeld" hidden>Kalender-ID, meist die Google-Adresse<input id="pId" autocomplete="off" autocapitalize="off"></label>
@@ -684,14 +724,14 @@ const AKT = {
   ckTrennen() { frage('Verbindung zu Cookidoo trennen? Rezepte und Plan in der App bleiben.', () => ruf('cookidooTrennen').then(() => { S.cookidoo = D.cookidoo = false; schreib('stand', S); melde('Cookidoo ist getrennt.'); }, e => melde(ckFehler(e))), 'Trennen'); },
   ckWahl(e) {
     const x = ckL[+e.i], T = D.essen.filter(t => t.d >= heute()); offen = x;
-    dialog(`<form data-f="ckPlan" class="maske"><h2 class="breit" style="margin:0">${esc(x.t)}</h2><label>Tag<select id="ckTag"><option value="">nur merken</option>${T.map(t => `<option value="${t.d}">${t.d === heute() ? 'Heute' : schoen(t.d, { weekday: 'long', day: 'numeric', month: 'numeric' })}</option>`).join('')}</select></label><label>Mahlzeit<select id="ckFeld"><option value="abend">Abend</option><option value="mittag">Mittag</option></select></label><div class="breit zeile" style="align-items:center;justify-content:space-between"><span class="leise" id="ckBasis">Für wie viele Personen?</span>${step('ckFuer', 0, 0, 'Personen')}</div><a class="breit" style="font-weight:700;color:var(--knopf);padding:10px 0" href="https://cookidoo.de/recipes/recipe/de-DE/${esc(x.id)}" target="_blank" rel="noopener noreferrer">In Cookidoo ansehen</a><div class="fuss breit"><button type="button" data-a="ck">Zurück</button><button class="haupt">Übernehmen</button></div></form>`);
+    dialog(`<form data-f="ckPlan" class="maske"><h2 class="breit" style="margin:0">${esc(x.t)}</h2><label>Tag<select id="ckTag"><option value="">nur merken</option>${T.map(t => `<option value="${t.d}">${t.d === heute() ? 'Heute' : schoen(t.d, { weekday: 'long', day: 'numeric', month: 'numeric' })}</option>`).join('')}</select></label><label>Mahlzeit<select id="ckFeld"><option value="abend">Abend</option><option value="mittag">Mittag</option></select></label><div class="breit zeile" style="align-items:center;justify-content:space-between"><span class="leise" id="ckBasis">Für wie viele Personen?</span>${step('ckFuer', 0, 0, 'Personen')}</div><a class="breit" style="font-weight:700;color:var(--knopf);padding:10px 0" href="https://cookidoo.de/recipes/recipe/de-DE/${esc(x.id)}" target="_blank" rel="noopener noreferrer">In Cookidoo ansehen</a>${bescheidWahl()}<div class="fuss breit"><button type="button" data-a="ck">Zurück</button><button class="haupt">Übernehmen</button></div></form>`);
     const da = D.rezepte.find(r => ckId(r) === x.id), zeig = r => { x.r = r; const i = $('#ckFuer'); if (offen !== x || !i) return; const b = basis(r); i.dataset.base = b || ''; i.placeholder = b || '?'; $('#ckBasis').textContent = b ? `Für wie viele Personen? Das Rezept ist für ${b}.` : 'Das Rezept nennt keine Portionen. Es gilt die Rezeptmenge.'; i.parentNode.hidden = !b; };
     if (da || x.r) zeig(da || x.r); else ruf('cookidooRezept', x.id).then(zeig, () => {});
   },
   step(e) { const i = $('#' + e.w), b = +i.dataset.base || (e.w === 'mFuer' ? basis(D.rezepte.find(r => r.t === w('mRezept'))) : 0); i.value = Math.max(1, Math.min(40, (+i.value || b || 3) + +e.i)); i.dispatchEvent(new Event('input', { bubbles: true })); },
   rezeptX(e) { offen = D.rezepte[+e.i]; AKT.rezeptWeg(); },
   platzWeg(e) { const [d, f] = e.w.split('|'), k = 'essen:' + e.w; if ($('#dlg').open) $('#dlg').close(); setze([{ d, feld: f, t: '' }]); ['', '|p', '|e'].forEach(x => { if (D.zu[k + x]) tu('zustaendig', k + x, ''); }); melde('Vom Tag entfernt. Das Rezept bleibt erhalten.'); },
-  platz(e) { const [d, f] = e.w.split('|'), t = (essenAm(d) || {})[f] || '', frei = t && !D.rezepte.some(r => r.t === t); offen = { d, f }; dialog(`<form data-f="platz" class="maske"><h2 class="breit" style="margin:0">${schoen(d)}, ${f === 'mittag' ? 'Mittag' : 'Abend'}</h2><label class="breit">Rezept<select id="mRezept">${opt(D.rezepte.map(r => r.t), t, 'kein Rezept')}</select></label><label class="breit">Oder etwas anderes<input id="mFrei" value="${frei ? esc(t) : ''}" placeholder="Bei Oma, Reste, Pizza bestellen" autocomplete="off"></label><label class="breit">Wer kocht?<select id="mWer">${opt(D.personen.map(p => p.name), D.zu["essen:" + e.w], "niemand")}</select></label><div class="breit zeile" style="align-items:center;justify-content:space-between"><span class="leise">Für wie viele Personen? Leer heißt wie im Rezept.</span>${step('mFuer', fuer(e.w), basis(D.rezepte.find(r => r.t === t)), 'Personen')}</div>${t ? `<button type="button" class="breit weg" data-a="platzWeg" data-w="${e.w}">Von diesem Tag entfernen</button>` : ''}${fuss()}</form>`); },
+  platz(e) { const [d, f] = e.w.split('|'), t = (essenAm(d) || {})[f] || '', frei = t && !D.rezepte.some(r => r.t === t); offen = { d, f }; dialog(`<form data-f="platz" class="maske"><h2 class="breit" style="margin:0">${schoen(d)}, ${f === 'mittag' ? 'Mittag' : 'Abend'}</h2><label class="breit">Rezept<select id="mRezept">${opt(D.rezepte.map(r => r.t), t, 'kein Rezept')}</select></label><label class="breit">Oder etwas anderes<input id="mFrei" value="${frei ? esc(t) : ''}" placeholder="Bei Oma, Reste, Pizza bestellen" autocomplete="off"></label><label class="breit">Wer kocht?<select id="mWer">${opt(D.personen.map(p => p.name), D.zu["essen:" + e.w], "niemand")}</select></label><div class="breit zeile" style="align-items:center;justify-content:space-between"><span class="leise">Für wie viele Personen? Leer heißt wie im Rezept.</span>${step('mFuer', fuer(e.w), basis(D.rezepte.find(r => r.t === t)), 'Personen')}</div>${t ? `<button type="button" class="breit weg" data-a="platzWeg" data-w="${e.w}">Von diesem Tag entfernen</button>` : ''}${bescheidWahl()}${fuss()}</form>`); },
   zettel() {
     const R = t => D.rezepte.find(r => r.t === t && artikel(r.zutaten).length), plan = D.essen.filter(e => e.d >= heute()).flatMap(e => ['mittag', 'abend'].filter(f => e[f] && R(e[f])).map(f => ({ d: e.d, f, k: e.d + '|' + f, r: R(e[f]) }))), G = [...plan, ...D.rezepte.filter(r => artikel(r.zutaten).length).map(r => ({ r }))];
     if (!G.length) return melde('Noch keine Rezepte mit Zutaten.');
@@ -702,13 +742,13 @@ const AKT = {
   zettelZutaten() {
     const wahl = offen.wahl, l = wahl.flatMap(g => artikel(g.r.zutaten).map(a => ({ ...a, menge: mal(a.menge, g.n && basis(g.r) ? g.n / basis(g.r) : 1), aus: g.r.t }))), z = sammeln(l), da = new Set(D.einkauf.filter(a => !a.ok).map(a => a.t.toLowerCase()));
     offen = Object.assign(z, { wahl });
-    dialog(`<form data-f="zettel"><h2>Was brauchen wir?</h2><p class="leise">Abwählen, was ihr noch zu Hause habt.</p><ul>${z.map((a, i) => `<li><label style="display:flex;gap:12px;align-items:center;flex:1;min-height:44px"><input type="checkbox" name="zu" value="${i}" style="width:24px;min-height:24px"${da.has(a.t.toLowerCase()) ? '' : ' checked'}><span class="t">${esc((a.menge + ' ' + a.t).trim())}<small>${esc(a.aus.join(', '))}${da.has(a.t.toLowerCase()) ? ', steht schon auf einer Liste' : ''}</small></span></label></li>`).join('')}</ul><p><label class="leise">Auf welche Liste<select id="zListe">${opt(listen(), liste)}</select></label></p><div class="fuss"><button type="button" data-a="zettel">Zurück</button><button class="haupt">Auf den Einkaufszettel</button></div></form>`);
+    dialog(`<form data-f="zettel"><h2>Was brauchen wir?</h2><p class="leise">Abwählen, was ihr noch zu Hause habt.</p><ul>${z.map((a, i) => `<li><label style="display:flex;gap:12px;align-items:center;flex:1;min-height:44px"><input type="checkbox" name="zu" value="${i}" style="width:24px;min-height:24px"${da.has(a.t.toLowerCase()) ? '' : ' checked'}><span class="t">${esc((a.menge + ' ' + a.t).trim())}<small>${esc(a.aus.join(', '))}${da.has(a.t.toLowerCase()) ? ', steht schon auf einer Liste' : ''}</small></span></label></li>`).join('')}</ul><p><label class="leise">Auf welche Liste<select id="zListe">${opt(listen(), liste)}</select></label></p>${bescheidWahl()}<div class="fuss"><button type="button" data-a="zettel">Zurück</button><button class="haupt">Auf den Einkaufszettel</button></div></form>`);
   },
   routine(e) { const r = D.routinen[+e.i], t = +e.t; r.tage[t] = !r.tage[t]; if (r.wer === D.kind) D.sterne += r.tage[t] ? 1 : -1; male(); tu('routineHaken', r.z, r.t, t, r.tage[t], montag(heute())); },
   routineWeg(e) { const r = D.routinen[+e.i]; frage(`„${r.t}" löschen? Die Sterne dieser Woche dafür entfallen.`, () => tu('routineWeg', r.z, r.t)); },
   belohnungWeg(e) { const b = D.belohnungen[+e.i]; frage(`„${b.t}" löschen?`, () => tu('belohnungWeg', b.z, b.t)); },
   einloesen(e) { const b = D.belohnungen[+e.i]; frage(`„${b.t}" für ${b.sterne} Sterne einlösen?`, () => tu('einloesen', b.z, b.t).then(ok => ok && melde('Eingelöst. Viel Spaß!')), 'Einlösen'); },
-  zuPerson(e) { wem = e.w; gehe('personen'); }, wem(e) { wem = e.w; male(); $('#seite').scrollTop = 0; }, ich(e) { ich = e.w; schreib('ich', ich); male(); melde(ich ? `Auf diesem Gerät steht ${ich} unter „Heute" jetzt vorne.` : 'Die Reihenfolge ist wieder wie bei „Personen".'); },
+  zuPerson(e) { wem = e.w; gehe('personen'); }, wem(e) { wem = e.w; male(); $('#seite').scrollTop = 0; }, ich(e) { ich = e.w; schreib('ich', ich); pushPflegen(); male(); melde(ich ? `Auf diesem Gerät steht ${ich} unter „Heute" jetzt vorne.` : 'Die Reihenfolge ist wieder wie bei „Personen".'); },
   zuTodo(e) { todoP = e.w; todoA = 'liste'; gehe('todos'); }, zuEinkauf(e) { liste = e.w; gehe('einkauf'); }, zuListe(e) { offL = e.w; gehe('listen'); },
   person(e) { personMaske(D.personen[+e.i] || { name: '', farbe: '#0f766e', kal: '', foto: '' }); },
   personWeg() { const p = offen; frage(`${p.name} entfernen? Termine und Aufgaben bleiben erhalten.`, () => { if (wer === p.name) wer = ''; tu('personWeg', p.z, p.name); }, 'Entfernen'); },
@@ -728,6 +768,14 @@ const AKT = {
   },
   rahmenAn() { zeigeRahmen(); }, ort() { dialog(`<form data-f="ort" class="maske"><h2 class="breit" style="margin:0">Wetter</h2><label class="breit">Ort oder Postleitzahl<input id="oName" value="${esc(ortW ? ortW.n : '')}" autocomplete="off"></label><p class="leise breit" style="margin:0">Leer lassen, um das Wetter auszublenden.</p>${fuss(false)}</form>`); },
   fotoWeg(e) { fotos.weg(+e.i).then(male); }, fotosWeg() { frage(`Alle ${fotos.l.length} Fotos aus dem Bilderrahmen entfernen? In deiner Mediathek bleiben sie erhalten.`, () => fotos.leeren().then(male), 'Entfernen'); },
+  pushEin() {
+    if (probe) return melde('In der Vorschau gibt es keine Mitteilungen.');
+    if (!pushKann) return melde(/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'Das geht nur in der App vom Home-Bildschirm. Öffne sie dort und versuch es noch einmal.' : 'Dieser Browser unterstützt keine Mitteilungen.');
+    if (!ich) return melde('Wähle zuerst bei „Gehört" aus, wem dieses Gerät gehört.');
+    Notification.requestPermission().then(x => x !== 'granted' ? melde('Mitteilungen sind für die App gesperrt. Du kannst sie in den Einstellungen des Geräts unter „Mitteilungen" erlauben.') : pushAnmelden().then(() => { male(); melde('Mitteilungen sind eingeschaltet.'); abgleich(); }), () => {}).catch(e => melde(e.dort || e.zugang ? e.message : online ? 'Das Einschalten hat nicht geklappt. Bitte noch einmal versuchen.' : 'Das geht nur online.'));
+  },
+  pushAus() { pushAbmelden().then(() => { male(); melde('Mitteilungen sind ausgeschaltet.'); abgleich(); }, () => melde('Das geht nur online.')); },
+  pushProbe() { tu('bescheid', 'Familie', [ich], 'So sieht eine Mitteilung aus.'); melde('Die Probe ist unterwegs.'); },
   zurueck() { const f = zurueck; $('#meldung').textContent = ''; zurueck = null; if (f) f(); },
   zu() { $('#dlg').close(); }, ja() { $('#dlg').close(); if (ja) ja(); }
 };
@@ -780,6 +828,7 @@ const willkommen = async name => {
 };
 const verbinden = () => dialog(`<form data-f="verbinden" class="maske"><h2 class="breit" style="margin:0">App verbinden</h2><p class="leise breit" style="margin:0">Am einfachsten geht es per QR-Code: Auf einem verbundenen Gerät Einstellungen, „Gerät hinzufügen" öffnen und den Code mit der Kamera dieses Geräts scannen.</p><p class="leise breit" style="margin:0">Oder füge hier einen Einladungslink ein.</p><label class="breit">Einladungslink<input id="vLink" autocomplete="off" autocapitalize="off"></label><p class="leise breit" style="margin:0">Beim allerersten Gerät trägst du stattdessen die beiden Angaben aus Google Apps Script ein.</p><label class="breit">Adresse der Web-App<input id="vApi" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off"></label><label class="breit">Zugangscode<input id="vCode" autocomplete="off" autocapitalize="off"></label><div class="fuss breit"><button type="button" data-a="probe">Vorschau ansehen</button><button class="haupt">Verbinden</button></div></form>`);
 const FORM = {
+  bescheid() { const l = bescheidAn(); if (!l.length) return melde('Bitte jemanden auswählen.'), false; bescheidSenden(l, offen); },
   ckSuche() {
     ckQ = w('ckWas'); ckL = []; $('#ckWas').blur(); $('#ckTreffer').innerHTML = '<p class="leise">Suche läuft …</p>'; const q = ckQ;
     ruf('cookidooSuche', q).then(l => { if (q !== ckQ) return; ckL = l; const z = $('#ckTreffer'); if (z) z.innerHTML = l.length ? ckTreffer() : '<p class="leise">Nichts gefunden.</p>'; }, e => { const z = $('#ckTreffer'); if (z) z.innerHTML = `<p class="leise">${esc(ckFehler(e))}</p>`; });
@@ -792,7 +841,7 @@ const FORM = {
     return false;
   },
   ckPlan() {
-    const x = offen, d = w('ckTag'), feld = w('ckFeld'), n = +w('ckFuer') || 0, da = D.rezepte.find(r => ckId(r) === x.id), los = t => { if (d) { setze([{ d, feld, t }]); const k = d + '|' + feld; if (fuer(k) !== n) tu('zustaendig', 'essen:' + k + '|p', n ? String(n) : ''); } if ($('#dlg').open) $('#dlg').close(); ansicht = 'rezepte'; if (d) essW = d >= plus(montag(heute()), 7) ? 1 : 0; male(); melde(d ? 'Eingeplant.' : 'Rezept gemerkt.'); };
+    const an = bescheidAn(), text = BTEXT.ckPlan(), x = offen, d = w('ckTag'), feld = w('ckFeld'), n = +w('ckFuer') || 0, da = D.rezepte.find(r => ckId(r) === x.id), los = t => { if (d) { setze([{ d, feld, t }]); const k = d + '|' + feld; if (fuer(k) !== n) tu('zustaendig', 'essen:' + k + '|p', n ? String(n) : ''); } if ($('#dlg').open) $('#dlg').close(); ansicht = 'rezepte'; if (d) essW = d >= plus(montag(heute()), 7) ? 1 : 0; male(); bescheidSenden(an, text); melde(d ? 'Eingeplant.' : 'Rezept gemerkt.'); };
     if (da) { los(da.t); return false; }
     dialog(`<h2>${esc(x.t)}</h2><p class="leise">Zutaten werden geholt …</p>`);
     (x.r ? Promise.resolve({ t: x.r.t, portionen: x.r.portionen, zutaten: x.r.zutaten, text: x.r.text }) : ruf('cookidooRezept', x.id)).then(r => { if (D.rezepte.some(y => y.t === r.t)) r.t += ' (Cookidoo)'; if (D.rezepte.some(y => y.t === r.t)) r.t += ' ' + x.id; tu('rezeptSpeichern', 0, '', r); los(r.t); }, e => { ckDialog(); melde(ckFehler(e)); });
@@ -838,13 +887,18 @@ document.addEventListener('submit', ev => {
   ev.preventDefault();
   const f = ev.target, imDlg = f.closest('dialog');
   if (f.dataset.f === 'termin' && (w('tTagBis') < w('tTag') || (!$('#tGanz').checked && w('tTagBis') === w('tTag') && w('tBis') <= w('tVon')))) return melde('Das Ende liegt vor dem Beginn.');
+  const text = BTEXT[f.dataset.f] && pushLeute().length ? BTEXT[f.dataset.f](f) : '', an = imDlg ? bescheidAn() : [];
   const p = FORM[f.dataset.f](f);
   if (p === false) return;
+  bescheidSenden(an, text);
   if (imDlg) $('#dlg').close();
   if (!p) return;
   /* Beim Speichern wurde die Seite neu aufgebaut: die Felder leeren, die jetzt zu sehen sind */
   if (!imDlg) { f.reset(); [...f.elements].forEach(e => { const n = e.id && e.tagName === 'INPUT' && document.getElementById(e.id); if (n) n.value = n.defaultValue; }); }
-  melde(online || probe ? 'Gespeichert.' : 'Auf dem Gerät gespeichert, wird später abgeglichen.');
+  const fertig = online || probe ? 'Gespeichert.' : 'Auf dem Gerät gespeichert, wird später abgeglichen.', l = pushLeute();
+  if (imDlg || !text || !l.length) return melde(fertig);
+  /* Schnelleingabe ohne Dialog: Bescheid geben direkt danach anbieten */
+  melde('Gespeichert.', () => { if (l.length === 1) { bescheidSenden(l, text); return melde(`${l[0]} bekommt Bescheid.`); } dialog(`<form data-f="bescheid"><h2>Wem Bescheid geben?</h2><p class="leise">${esc(text)}</p>${bescheidWahl()}<div class="fuss"><button type="button" data-a="zu">Abbrechen</button><button class="haupt">Senden</button></div></form>`); offen = text; }, l.length === 1 ? l[0] + ' Bescheid geben' : 'Bescheid geben');
 });
 
 /* Ziehen und Ablegen mit Maus und Finger */
@@ -970,6 +1024,7 @@ document.addEventListener('change', async ev => {
   const f = ev.target.id;
   if (['rNach', 'rTakt', 'rNacht', 'rTermine', 'rVon', 'rBis'].includes(f)) { rahmenLesen(); if (f === 'rNacht') male(); return; }
   if (/^f_(ohne|geburtstag)$/.test(f)) { if (farbe(ev.target.value)) tu('zustaendig', 'app:farbe:' + f.slice(2), ev.target.value); return; }
+  if (f === 'gIch') { ich = ev.target.value; schreib('ich', ich); pushPflegen(); return male(); }
   if (f === 'gStart') { startS = ev.target.value; return schreib('start', startS); }
   if (f === 'gKal') { kal = ev.target.value; return schreib('kal', kal); }
   if (ev.target.id !== 'rFotos') return;
