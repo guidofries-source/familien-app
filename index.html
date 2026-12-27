@@ -37,6 +37,7 @@ main{flex:1;padding:18px 22px 30px;display:flex;flex-direction:column}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--linie);background:none;border-radius:99px;padding:0 14px;font-weight:600}
 .chip i,.punkt{width:14px;height:14px;border-radius:50%;background:var(--p,var(--leise));flex:none;display:inline-block}
+.chip .bild{width:32px;height:32px;margin-left:-9px;font-size:15px;border-color:var(--p,#56616d)}
 .chip[aria-pressed=true]{background:color-mix(in srgb,var(--p,var(--knopf)) 20%,var(--bg));border-color:var(--p,var(--knopf))}
 .wahl{display:inline-flex;background:var(--feld);border-radius:12px}.wahl{padding:3px}.wahl button{min-height:40px}.wahl button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px #26323b2e}
 /* Kalender */
@@ -56,6 +57,7 @@ main{flex:1;padding:18px 22px 30px;display:flex;flex-direction:column}
 .strich{min-height:0;height:21px;padding:0 5px;border-radius:5px;margin:0 2px;background:#e9edef;font-size:13px;font-weight:600;line-height:21px;white-space:nowrap;overflow:hidden;text-align:left;z-index:1;width:auto}
 .strich.fest,.ev.fest{background:none;border:1px solid var(--linie);color:var(--leise);line-height:19px}.ev.fest{line-height:1.25;cursor:default}
 .mehr{font-size:13px;color:var(--leise);font-weight:600;text-align:center;pointer-events:none;z-index:1;line-height:16px}
+main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .wtage{display:grid;grid-template-columns:28px repeat(7,minmax(0,1fr));text-align:center;font-size:14px;font-weight:700;color:var(--leise);padding:0 4px 4px}
 /* Wetter */
 #wetter{background:none;padding:6px 8px;margin:2px -8px 0;width:calc(100% + 16px);text-align:left;min-height:0;display:block;font-weight:600}#wetter:empty{display:none}
@@ -319,7 +321,7 @@ const leer = t => `<p class="leise">${t}</p>`;
 const opt = (l, w, erste) => (erste ? `<option value="">${erste}</option>` : '') + l.map(x => `<option${x === w ? ' selected' : ''}>${esc(x)}</option>`).join('');
 const haken = (akt, i, ok, name) => `<button class="haken" data-a="${akt}" data-i="${i}" aria-pressed="${ok}" aria-label="${esc(name)} erledigt"><i></i></button>`;
 const zuWahl = (was, text) => `<label class="zuwahl">${person(D.zu[was]) ? bild(person(D.zu[was])) : ''}<span>${text}</span><select data-zu="${esc(was)}">${opt(D.personen.map(p => p.name), D.zu[was], 'niemand')}</select></label>`;
-const chips = () => `<div class="chips"><button class="chip" data-a="wer" data-w="" aria-pressed="${!wer}">Alle</button>${D.personen.map(p => `<button class="chip" style="${farbe(p.farbe)}" data-a="wer" data-w="${esc(p.name)}" aria-pressed="${wer === p.name}"><i></i>${esc(p.name)}</button>`).join('')}</div>`;
+const chips = () => `<div class="chips"><button class="chip" data-a="wer" data-w="" aria-pressed="${!wer}">Alle</button>${D.personen.map(p => `<button class="chip" style="${farbe(p.farbe)}" data-a="wer" data-w="${esc(p.name)}" aria-pressed="${wer === p.name}">${bild(p)}${esc(p.name)}</button>`).join('')}</div>`;
 const alleT = () => extra ? extra.liste : D.termine.liste;
 const amTag = (d, w = passt) => alleT().filter(t => t.d <= d && t.dbis >= d && w(t.wer, t));
 const terminInfo = t => [t.ganz ? '' : t.von + (t.bis ? '-' + t.bis : ''), t.ort, t.erinnern >= 0 ? 'mit Erinnerung' : ''].filter(Boolean).join(' · ');
@@ -576,7 +578,7 @@ const setze = l => { l.forEach(x => { const e = essenAm(x.d); if (e) e[x.feld] =
 
 const AKT = {
   wer(e) { wer = e.w; male(); }, kal(e) { kal = e.w; male(); }, oeffne(e) { tagK = e.w; kal = 'tag'; male(); $('#seite').scrollTop = 0; }, woche(e) { wer = e.w; kal = 'woche'; tagK = heute(); gehe('kalender'); },
-  blatt(e) { const n = +e.i; if (!n) tagK = heute(); else if (kal === 'tag') tagK = plus(tagK, n); else if (kal === 'woche') tagK = plus(tagK, 7 * n); else { const d = tag(tagK); tagK = iso(new Date(d.getFullYear(), d.getMonth() + n, 1)); } male(); },
+  blatt(e) { const n = +e.i; if (!n) tagK = heute(); else if (kal === 'tag') tagK = plus(tagK, n); else if (kal === 'woche') tagK = plus(tagK, 7 * n); else { const d = tag(tagK); tagK = iso(new Date(d.getFullYear(), d.getMonth() + n, 1)); if (tagK.slice(0, 7) === heute().slice(0, 7)) tagK = heute(); } male(); },
   springe(e) { const d = e.w; tagK = kal === 'monat' && d.slice(0, 7) === heute().slice(0, 7) ? heute() : d; male(); },
   kalenderAnlegen() { tu('kalenderAnlegen'); },
   jetztAbgleichen() { if (probe) return melde('In der Vorschau gibt es nichts abzugleichen.'); $('#abglText').textContent = 'Wird abgeglichen …'; abgleich().then(() => { if ($('#abglText')) $('#abglText').textContent = abglText(); }); },
@@ -775,6 +777,29 @@ document.addEventListener('pointerup', () => ende(false)); document.addEventList
 document.addEventListener('touchmove', ev => { if (zug && zug.aktiv) ev.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-zieh]')) ev.preventDefault(); });
 document.addEventListener('dragstart', ev => ev.preventDefault());
+
+/* Im Kalender mit dem Finger blättern: nach links weiter, nach rechts zurück. Langes Drücken verschiebt weiterhin Termine. */
+let wisch = null;
+const blattEl = () => $('main.kal .monat, main.kal .wochen, main.kal .tagsicht'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+const wischEnde = ab => {
+  const q = wisch, el = blattEl(); wisch = null; if (!q || !q.quer) return;
+  klickSperre = Date.now() + 350; const b = innerWidth, dx = q.x - q.x0, schnell = Math.abs(dx) > 30 && Date.now() - q.t < 260, n = !ab && (schnell || Math.abs(dx) > Math.min(110, b * .22)) ? (dx < 0 ? 1 : -1) : 0;
+  if (n) AKT.blatt({ i: n });
+  const neu = blattEl(); if (!neu) return; neu.style.transform = '';
+  if (!ruhig.matches && neu.animate) neu.animate([{ transform: `translateX(${n ? n * b * .5 + dx * .3 : dx}px)`, opacity: n ? .2 : 1 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' });
+};
+document.addEventListener('touchstart', ev => {
+  if (wisch) return wischEnde(true);
+  const el = blattEl(), t = ev.touches[0]; if (!el || ev.touches.length > 1 || !el.contains(ev.target)) return;
+  wisch = { x: t.clientX, x0: t.clientX, y0: t.clientY, t: Date.now(), quer: false };
+}, { passive: true });
+document.addEventListener('touchmove', ev => {
+  if (!wisch) return; if (zug && zug.aktiv) { wisch = null; return; }
+  const t = ev.touches[0], dx = t.clientX - wisch.x0, dy = t.clientY - wisch.y0;
+  if (!wisch.quer) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { wisch = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return; wisch.quer = true; ende(true); }
+  if (ev.cancelable) ev.preventDefault(); wisch.x = t.clientX; const el = blattEl(); if (el && !ruhig.matches) el.style.transform = `translateX(${dx}px)`;
+}, { passive: false });
+document.addEventListener('touchend', () => wischEnde(false)); document.addEventListener('touchcancel', () => wischEnde(true));
 
 document.addEventListener('click', ev => {
   if (Date.now() < klickSperre) { ev.preventDefault(); return; }
