@@ -68,7 +68,7 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .wzeile{width:100%;display:flex;align-items:center;gap:10px;background:var(--feld);text-align:left;margin-bottom:12px;padding:6px 12px}.wzeile small{font-weight:400;color:var(--leise);margin-left:auto}
 /* Tag */
 .hseite{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px;align-items:start}.hd{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;margin:0 0 10px;font-size:22px}.hd span{font:600 15px "Nunito Sans",sans-serif;color:var(--leise)}.hd:not(:first-child){margin-top:26px}
-.hks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;align-items:start}.hks:empty{display:none}.hk{border-radius:18px;padding:12px;background:color-mix(in srgb,var(--p,#9aa7ad) 13%,var(--bg))}.hk.schmal{background:var(--feld);padding:6px 12px}
+.wleiste{background:var(--feld);border-radius:18px;margin-bottom:12px;padding:4px 0 10px;overflow:hidden}.wleiste .wzeile{background:none;margin:0}.wleiste .wband{margin:0;padding:0 12px}.hks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;align-items:start}.hks:empty{display:none}.hk{border-radius:18px;padding:12px;background:color-mix(in srgb,var(--p,#9aa7ad) 13%,var(--bg))}.hk.schmal{background:var(--feld);padding:6px 12px}
 .hw{display:flex;align-items:center;gap:12px;background:none;padding:0;margin-bottom:6px;min-height:52px;width:100%;text-align:left;font:600 20px Fredoka,sans-serif}.hev{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;text-align:left;font-weight:700;font-size:17px;line-height:1.25;border-radius:0;overflow-wrap:anywhere}.hev+.hev{border-top:1px solid color-mix(in srgb,var(--p,#9aa7ad) 28%,var(--bg))}.hev .ht{flex:1;min-width:0}.hev small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.hev .um{flex:0 0 58px;font-size:16px;overflow-wrap:normal}.hev .bilder{margin:0}.hev em{font:700 13px "Nunito Sans",sans-serif;background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 9px;white-space:nowrap}.hev.aus{opacity:.5}
 .tagsicht{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
 .ganz{display:grid;gap:6px;margin-bottom:12px}.ganz .ev{min-height:44px;display:flex;align-items:center;gap:10px;font-size:15px}.ganz .ev>span:first-child{flex:1}.ganz .bilder{margin:0}
@@ -319,7 +319,7 @@ async function abgleich() {
     if (e.zugang) { melde(e.message); verbinden(); } else if (e.dort) melde(e.message);
   }
   beschaeftigt = false; status();
-  if (weiter) abgleich(); else ckHolen(9e5);
+  if (weiter) abgleich(); else { if (online && S) ortAbgleich(); ckHolen(9e5); }
 }
 const status = () => {
   const n = Q.length, zeit = Z ? new Date(Z).toLocaleString('de-DE', heute() === iso(new Date(Z)) ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -397,7 +397,11 @@ const hKarten = d => {
   const k = P.map(p => { const l = L.filter(t => !fuerAlle(t) && t.wer.includes(p.name)); if (!l.length) return ''; return `<section class="hk" style="${farbe(p.farbe)}"><button class="hw" data-a="zuPerson" data-w="${esc(p.name)}">${bild(p, 'gross')}<span>${esc(p.name)}</span></button>${l.map(t => hEv(t, d)).join('')}</section>`; }).join('');
   return `<div class="hks">${alle.length ? `<section class="hk"><div class="hw">${ALLE('gross')}<span>Alle</span></div>${alle.map(t => hEv(t, d)).join('')}</section>` : ''}${k}</div>${L.length ? '' : leer('Keine Termine.')}`;
 };
-const hWetter = d => { const w = wTag(d); return w ? `<button class="wzeile" data-a="wetterZeigen">${wIcon(w.c)}<span>${WETTER(w.c)[0].replace(/^./, x => x.toUpperCase())}, ${w.tief}° bis ${w.hoch}°</span><small>${w.n} % ${wNass(w.c)}</small></button>` : ''; };
+const hWetter = d => {
+  const w = wTag(d); if (!w) return !ortW && !probe && D.zu['app:ort'] !== '-' ? '<button class="wzeile" data-a="ort">' + wIcon(2) + '<span>Wetter anzeigen</span><small>Ort wählen</small></button>' : '';
+  const st = d === heute() ? wStunden().slice(0, 13) : wStunden().filter(x => x.t.slice(0, 10) === d && +x.t.slice(11, 13) >= 7 && +x.t.slice(11, 13) <= 21 && +x.t.slice(11, 13) % 2);
+  return `<div class="wleiste"><button class="wzeile" data-a="wetterZeigen">${wIcon(w.c)}<span>${WETTER(w.c)[0].replace(/^./, x => x.toUpperCase())}, ${w.tief}° bis ${w.hoch}°</span><small>${w.n} % ${wNass(w.c)}</small></button>${st.length ? `<div class="wband">${st.map((x, i) => `<span><small>${i || d !== heute() ? +x.t.slice(11, 13) + ' Uhr' : 'Jetzt'}</small>${wIcon(x.c, x.tag)}${x.g}°<small class="${x.n >= 30 ? 'nass' : ''}">${x.n} %</small></span>`).join('')}</div>` : ''}</div>`;
+};
 const hFest = d => hTag(d).filter(t => t.fest).map(t => esc(t.t)).join(', ');
 const heuteSeite = () => {
   const h = heute(), m = plus(h, 1), std = new Date().getHours(), abend = std >= 18, jetzt = p2(std) + ':' + p2(new Date().getMinutes());
@@ -818,9 +822,9 @@ const FORM = {
   zettel() { const l = $$('[name=zu]:checked').map(x => offen[+x.value]), z = w('zListe'); if (!l.length) return melde('Bitte mindestens eine Zutat auswählen.'), false; liste = z; offen.wahl.forEach(g => { if (g.k && D.zu['essen:' + g.k + '|e'] !== g.r.t) tu('zustaendig', 'essen:' + g.k + '|e', g.r.t); }); return tu('einkaufNeu', l.map(a => ({ t: a.t, menge: a.menge, kat: a.kat, notiz: 'für ' + a.aus.join(', '), liste: z }))).then(ok => { if (ok) gehe('einkauf'); return ok; }); },
   routineNeu: () => tu('routineNeu', w('rText'), w('rWer')), belohnungNeu: () => tu('belohnungNeu', w('bText'), w('bSterne')),
   async ort() {
-    const n = w('oName'); if (!n) { ortW = null; schreib('ort', null); wetter(); male(); return true; }
+    const n = w('oName'); if (!n) { ortW = null; schreib('ort', null); if (!probe) tu('zustaendig', 'app:ort', '-'); wetter(); male(); return true; }
     try { const x = (await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(n))).json()).results; if (!x) { melde('Diesen Ort habe ich nicht gefunden.'); return false; } ortW = { n: x[0].name, lat: +x[0].latitude.toFixed(2), lon: +x[0].longitude.toFixed(2) }; } catch (e) { melde('Der Ort lässt sich nur online suchen.'); return false; }
-    schreib('ort', ortW); wetter(); male(); return true;
+    schreib('ort', ortW); if (!probe) tu('zustaendig', 'app:ort', JSON.stringify(ortW)); wetter(); male(); return true;
   },
   kalender() { const k = offen, id = k.id || w('kId'); return tu('kalenderDazu', { id, name: w('kName') || id, wer: w('kWer'), farbe: $('[name=kFarbe]:checked').value }); },
   person() { const p = offen, k = w('pKal'); return tu('personSpeichern', p.z || 0, p.z ? p.name : '', { name: w('pName'), farbe: w('pFarbe'), kal: k === 'id' ? w('pId') : k, foto: p.neuFoto() }); }
@@ -1008,8 +1012,15 @@ fotos.oeffne().then(wachbleiben);
 /* Uhr, Wetter für den eingestellten Ort, Aktualisierung */
 const uhr = () => $('#uhr').textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 let ortW = lies('ort', null);
+/* Der Ort fürs Wetter gilt für alle Geräte: einmal eingestellt, übernehmen ihn die anderen beim Abgleich. */
+const ortAbgleich = () => {
+  const g = S.zu['app:ort'];
+  if (!g) { if (ortW) tu('zustaendig', 'app:ort', JSON.stringify(ortW)); return; }
+  let o = null; if (g !== '-') try { const x = JSON.parse(g); if (typeof x.n === 'string' && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180) o = { n: x.n.slice(0, 80), lat: +x.lat, lon: +x.lon }; } catch (e) { return; }
+  if (JSON.stringify(o) === JSON.stringify(ortW)) return; ortW = o; schreib('ort', o); wetter(); if (!tippt()) male();
+};
 /* Wetter: Vorhersage von Open-Meteo, bleibt für offline gespeichert */
-let W = lies('wetter', null);
+let W = lies('wetter', null), wT = 0;
 const WETTER = c => c === 0 ? ['klar', 'klar'] : c < 3 ? ['heiter', 'heiter'] : c === 3 ? ['bedeckt', 'wolke'] : c < 50 ? ['Nebel', 'nebel'] : c < 58 ? ['Niesel', 'regen'] : c < 70 ? ['Regen', 'regen'] : c < 80 ? ['Schnee', 'schnee'] : c < 83 ? ['Schauer', 'regen'] : c < 90 ? ['Schneeschauer', 'schnee'] : ['Gewitter', 'blitz'];
 const wNass = c => WETTER(c)[1] === 'schnee' ? 'Schnee' : 'Regen';
 const wIcon = (c, tagsueber = 1) => {
@@ -1028,7 +1039,7 @@ const wetterMalen = () => {
 };
 const wetter = () => {
   wetterMalen(); if (!ortW) return; const o = ortW;
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(x => { if (ortW !== o) return; const neu = !wTag(heute()); W = { ort: o.n, h: x.hourly, d: x.daily }; schreib('wetter', W); wetterMalen(); if (neu && (ansicht === 'heute' || ansicht === 'kalender' && kal === 'tag') && !tippt()) male(); }).catch(() => {});
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(x => { if (ortW !== o) return; const neu = !wTag(heute()); W = { ort: o.n, h: x.hourly, d: x.daily }; schreib('wetter', W); wetterMalen(); if (neu && (ansicht === 'heute' || ansicht === 'kalender' && kal === 'tag') && !tippt()) male(); }).catch(() => { if (!wTag(heute())) { clearTimeout(wT); wT = setTimeout(wetter, 6e4); } });
 };
 const tippt = () => $('#dlg').open || !!zug || $$('main input:not([type=number]):not([type=checkbox]):not([type=file])').some(e => e.value);
 $('#dlg').addEventListener('close', () => setTimeout(() => { if (wartet && !tippt()) { rechne(); male(); } }));
