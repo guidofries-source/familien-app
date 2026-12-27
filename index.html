@@ -70,7 +70,6 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .hseite{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px;align-items:start}.hd{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;margin:0 0 10px;font-size:22px}.hd span{font:600 15px "Nunito Sans",sans-serif;color:var(--leise)}.hd:not(:first-child){margin-top:26px}
 .hks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;align-items:start}.hks:empty{display:none}.hk{border-radius:18px;padding:12px;background:color-mix(in srgb,var(--p,#9aa7ad) 13%,var(--bg))}.hk.schmal{background:var(--feld);padding:6px 12px}
 .hw{display:flex;align-items:center;gap:12px;background:none;padding:0;margin-bottom:6px;min-height:52px;width:100%;text-align:left;font:600 20px Fredoka,sans-serif}.hev{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;text-align:left;font-weight:700;font-size:17px;line-height:1.25;border-radius:0;overflow-wrap:anywhere}.hev+.hev{border-top:1px solid color-mix(in srgb,var(--p,#9aa7ad) 28%,var(--bg))}.hev .ht{flex:1;min-width:0}.hev small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.hev .um{flex:0 0 58px;font-size:16px;overflow-wrap:normal}.hev .bilder{margin:0}.hev em{font:700 13px "Nunito Sans",sans-serif;background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 9px;white-space:nowrap}.hev.aus{opacity:.5}
-.hfrei{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;color:var(--leise);font-weight:600}.hfrei .chip{color:var(--ink)}
 .tagsicht{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
 .ganz{display:grid;gap:6px;margin-bottom:12px}.ganz .ev{min-height:44px;display:flex;align-items:center;gap:10px;font-size:15px}.ganz .ev>span:first-child{flex:1}.ganz .bilder{margin:0}
 .uhren{position:relative;border:1px solid var(--linie);border-radius:14px;overflow:hidden}.std{height:var(--h);border-top:1px solid var(--linie);display:flex}.std:first-child{border-top:0}.std span{width:52px;flex:none;font-size:13px;font-weight:600;color:var(--leise);text-align:right;padding:3px 8px 0 0}.std button{flex:1;background:none;border-radius:0;min-height:0;border-left:1px solid var(--linie)}
@@ -84,6 +83,7 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .kz{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--linie);font-weight:600}.kz>span:nth-child(2){flex:1}.kz small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
 .abgl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sanft);border-radius:14px;padding:10px 12px;margin-bottom:10px}.abgl span{flex:1 1 150px;font-weight:600}.abgl button{background:var(--bg)}
 .nurschmal{display:none!important}@media(min-width:701px){.nurhandy{display:none}}
+@media(display-mode:standalone) and (max-width:700px){main>.kopf:first-child{margin-top:14px}}
 aside .zuletzt{margin-top:auto}
 /* Board */
 .board{display:flex;gap:14px;flex:1;overflow-x:auto;padding-bottom:12px;align-items:stretch}
@@ -393,9 +393,9 @@ const hEv = (t, d, leute) => {
 };
 const hTag = d => amTag(d, () => true).sort((a, b) => b.ganz - a.ganz || ((a.d < d ? '' : a.von) < (b.d < d ? '' : b.von) ? -1 : 1));
 const hKarten = d => {
-  const P = D.personen.slice().sort((a, b) => (b.name === ich) - (a.name === ich)), L = hTag(d).filter(t => !t.fest), bek = t => t.wer.filter(person), fuerAlle = t => !bek(t).length || (P.length > 2 && bek(t).length === P.length), alle = L.filter(fuerAlle), frei = [];
-  const k = P.map(p => { const l = L.filter(t => !fuerAlle(t) && t.wer.includes(p.name)); if (!l.length) { frei.push(p); return ''; } return `<section class="hk" style="${farbe(p.farbe)}"><button class="hw" data-a="zuPerson" data-w="${esc(p.name)}">${bild(p, 'gross')}<span>${esc(p.name)}</span></button>${l.map(t => hEv(t, d)).join('')}</section>`; }).join('');
-  return `<div class="hks">${alle.length ? `<section class="hk"><div class="hw">${ALLE('gross')}<span>Alle</span></div>${alle.map(t => hEv(t, d)).join('')}</section>` : ''}${k}</div>${frei.length ? `<div class="hfrei"><span>${L.length ? 'Nichts vor' : 'Keine Termine'}</span>${frei.map(p => `<button class="chip" style="${farbe(p.farbe)}" data-a="zuPerson" data-w="${esc(p.name)}">${bild(p)}${esc(p.name)}</button>`).join('')}</div>` : ''}`;
+  const P = D.personen.slice().sort((a, b) => (b.name === ich) - (a.name === ich)), L = hTag(d).filter(t => !t.fest), bek = t => t.wer.filter(person), fuerAlle = t => !bek(t).length || (P.length > 2 && bek(t).length === P.length), alle = L.filter(fuerAlle);
+  const k = P.map(p => { const l = L.filter(t => !fuerAlle(t) && t.wer.includes(p.name)); if (!l.length) return ''; return `<section class="hk" style="${farbe(p.farbe)}"><button class="hw" data-a="zuPerson" data-w="${esc(p.name)}">${bild(p, 'gross')}<span>${esc(p.name)}</span></button>${l.map(t => hEv(t, d)).join('')}</section>`; }).join('');
+  return `<div class="hks">${alle.length ? `<section class="hk"><div class="hw">${ALLE('gross')}<span>Alle</span></div>${alle.map(t => hEv(t, d)).join('')}</section>` : ''}${k}</div>${L.length ? '' : leer('Keine Termine.')}`;
 };
 const hWetter = d => { const w = wTag(d); return w ? `<button class="wzeile" data-a="wetterZeigen">${wIcon(w.c)}<span>${WETTER(w.c)[0].replace(/^./, x => x.toUpperCase())}, ${w.tief}° bis ${w.hoch}°</span><small>${w.n} % ${wNass(w.c)}</small></button>` : ''; };
 const hFest = d => hTag(d).filter(t => t.fest).map(t => esc(t.t)).join(', ');
