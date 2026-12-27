@@ -1,5 +1,5 @@
 // Hält die App auf dem Gerät bereit, damit sie auch ohne Internet startet. Daten speichert die App selbst.
-const NAME = 'familie-25', DATEIEN = ['./', 'index.html', 'qr.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const NAME = 'familie-26', DATEIEN = ['./', 'index.html', 'qr.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 const PRIVAT = 'familie-privat';
 const SCHRIFT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   }));
 });
 /* Wohin eine Mitteilung beim Antippen führt, steht genauso in der App */
-const zielVon = t => /^(neuer )?termin(?! ?heute)/i.test(t) ? 'kalender' : /^((neue )?aufgabe|kommentar)/i.test(t) ? 'todos' : /^(einkauf|neues auf der einkauf)/i.test(t) ? 'einkauf' : /^(essen|neues rezept|rezept)/i.test(t) ? 'rezepte' : /^liste/i.test(t) ? 'listen' : 'heute';
+const zielVon = t => /^(neuer )?termin(?! ?heute)/i.test(t) ? 'kalender' : /^((neue )?aufgabe|kommentar)/i.test(t) ? 'todos' : /^(einkauf|neues auf der einkauf)/i.test(t) ? 'einkauf' : /^(essen|neues rezept|rezept)/i.test(t) ? 'rezepte' : /^(liste|projekt)/i.test(t) ? 'listen' : 'heute';
 /* Mitteilungen: Der Push-Dienst weckt nur, den Text holt das Gerät mit seinem eigenen Zugang ab. */
 self.addEventListener('push', e => e.waitUntil((async () => {
   let l = [];

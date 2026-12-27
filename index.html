@@ -86,6 +86,8 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 @media(max-width:480px){.maske .fuss button{padding-inline:11px}}
 .glocke{position:relative;width:44px;padding:0!important;display:grid;place-items:center;flex:none}.glocke svg{width:24px;height:24px}.glocke i{position:absolute;top:7px;right:8px;width:11px;height:11px;border-radius:50%;background:var(--rot);border:2px solid var(--bg)}
 .mitt{display:block;width:100%;height:auto;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:14px;font-weight:400}.mitt small{display:block;color:var(--leise);font-size:13px}.mitt small b{color:var(--rot)}.mitt strong{display:block}.mitt span{white-space:pre-line;overflow-wrap:anywhere}
+.proj{max-width:760px}.bl{display:flex;align-items:flex-start;gap:4px;border-radius:12px;padding:1px 0}.bl:focus-within{background:var(--feld)}.bl>div{flex:1;min-width:0}.bl textarea{display:block;width:100%;min-height:0;height:36px;border:0;background:none;border-radius:0;padding:7px 4px;resize:none;overflow:hidden;font:inherit;font-size:16px;line-height:22px;outline:none;color:var(--ink)}.bl textarea::placeholder{color:var(--leise);opacity:.65}.bl .haken{flex:none;width:36px;min-height:36px;height:36px;padding:0;margin:0}.bl .blp{flex:none;width:7px;height:7px;border-radius:50%;background:var(--ink);margin:15px 14px 0 15px}.bl.textz textarea,.bl.kopfz textarea{padding-left:8px}.bl.kopfz{margin-top:14px}.bl.kopfz textarea{font-size:20px;line-height:26px;font-weight:700}.bl.fertig textarea{text-decoration:line-through;color:var(--leise)}.bl .prios{margin:0 0 6px 4px}.blm{flex:none;width:44px;min-width:44px!important;min-height:36px!important;height:36px;font-size:20px!important}
+.blneu{display:flex;flex-wrap:wrap;gap:8px;max-width:760px;margin-top:14px;padding-bottom:40vh}.blneu button{color:var(--leise);font-weight:600}.arten{display:grid;grid-template-columns:1fr 1fr;gap:8px}.arten [aria-pressed=true]{background:var(--knopf);color:#fff}.blmenu{display:grid;gap:8px;margin:14px 0}.kuerzen{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tneu{width:100%;text-align:left;background:var(--bg);color:var(--leise);font-weight:600}.besch{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.besch>span{color:var(--leise);font-size:15px;font-weight:600;margin-right:4px}.besch .chip{position:relative;cursor:pointer}.besch .chip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;min-height:0}.besch .chip:has(:checked){border-color:var(--p,var(--knopf));background:color-mix(in srgb,var(--p,#9aa7ad) 24%,var(--bg));font-weight:700}.besch .chip:has(:focus-visible){outline:3px solid var(--blau)}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
 .abgl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sanft);border-radius:14px;padding:10px 12px;margin-bottom:10px}.abgl span{flex:1 1 150px;font-weight:600}.abgl button{background:var(--bg)}
 .nurschmal{display:none!important}@media(min-width:701px){.nurhandy{display:none}}
@@ -214,7 +216,7 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding
 <dialog id="rahmen" aria-label="Bilderrahmen, zum Beenden tippen"><div class="lage"><i></i><b></b></div><div class="lage"><i></i><b></b></div><div class="info"><div><span class="zahl"></span><span class="datum"></span></div><div class="naechst"></div></div></dialog>
 <script>
 {
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const $ = s => document.querySelector(s), $$ = (s, in_ = document) => [...in_.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const p2 = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
@@ -233,7 +235,7 @@ const BEREICHE = [
   ['heute', 'Heute', 'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2M4.600 4.600l1.400 1.400M18 18l1.400 1.400M4.600 19.400L6 18M18 6l1.400-1.400'],
   ['kalender', 'Kalender', 'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5'], ['todos', 'Aufgaben', 'M4 4h5v16H4zM12 4h5v10h-5zM20 4v6'],
   ['einkauf', 'Einkauf', 'M2 3h3l3 12h11l2-8H6M9 20h.01M18 20h.01'], ['rezepte', 'Rezepte', 'M6 2v7a2 2 0 004 0V2M8 11v11M17 22V2c-3 2-4 6-3 11h3'],
-  ['listen', 'Listen', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4'],
+  ['listen', 'Projekte', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4'],
   ['routinen', 'Routinen', 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z'], ['personen', 'Personen', 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 010 7M18 14.5c2.500 1 4 3.500 4 6.500'],
   ['einstellungen', 'Einstellungen', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4a3 3 0 100 6 3 3 0 000-6zM8 14a3 3 0 100 6 3 3 0 000-6z']
 ];
@@ -310,7 +312,7 @@ const ckHolen = nach => {
   if (probe || !online || !D || !D.cookidoo || Q.length || Date.now() - ckZeit < nach) return; ckZeit = Date.now();
   ruf('cookidooAbgleich').then(x => { if (x.neu) abgleich(); }, e => { if (/abgelaufen/.test(e.message)) { melde(e.message); abgleich(); } });
 };
-const zielVon = t => /^(neuer )?termin(?! ?heute)/i.test(t) ? 'kalender' : /^((neue )?aufgabe|kommentar)/i.test(t) ? 'todos' : /^(einkauf|neues auf der einkauf)/i.test(t) ? 'einkauf' : /^(essen|neues rezept|rezept)/i.test(t) ? 'rezepte' : /^liste/i.test(t) ? 'listen' : 'heute';
+const zielVon = t => /^(neuer )?termin(?! ?heute)/i.test(t) ? 'kalender' : /^((neue )?aufgabe|kommentar)/i.test(t) ? 'todos' : /^(einkauf|neues auf der einkauf)/i.test(t) ? 'einkauf' : /^(essen|neues rezept|rezept)/i.test(t) ? 'rezepte' : /^(liste|projekt)/i.test(t) ? 'listen' : 'heute';
 /* Glocke: die Mitteilungen der letzten zwei Wochen für die Person, der dieses Gerät gehört */
 const neuesDa = () => !!ich && ((D.neues || {})[ich] || 0) > lies('gesehen:' + ich, 0);
 const GLOCKE = () => ich ? `<button class="glocke" data-a="glocke" aria-label="Mitteilungen${neuesDa() ? ', neue vorhanden' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 21h4"/></svg>${neuesDa() ? '<i></i>' : ''}</button>` : '';
@@ -337,6 +339,13 @@ const pushPflegen = async () => {
   try { if (!ich) return await pushAbmelden().then(male); const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s || lies('push', '') !== ich + '|' + s.endpoint) await pushAnmelden(); } catch (e) {}
 };
 let pushZeit = 0;
+/* Wie tu, aber ohne die Seite neu zu zeichnen: beim Schreiben in Projekten. Änderungen am selben Baustein werden zusammengefasst. */
+const leise = (name, ...a) => {
+  const o = Q[Q.length - 1], neu = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, args: a };
+  if (name === 'blockSetzen' && !beschaeftigt && o && o.name === name && o.args[1] === a[1]) Q[Q.length - 1] = { ...neu, args: [a[0], a[1], { ...o.args[2], ...a[2] }, o.args[3] || a[3]] }; else Q.push(neu);
+  if (probe) { lokal(S, name, a); Q = []; } else if (!schreib('offen', Q)) melde('Der Speicher auf diesem Gerät ist voll.');
+  const w = wartet; rechne(); wartet = w; abgleich(); return Promise.resolve(true);
+};
 async function abgleich() {
   if (probe || !V || beschaeftigt) return;
   beschaeftigt = true; const ops = Q.slice(0, 40); let weiter = false;
@@ -383,13 +392,12 @@ const bescheidAn = () => $$('[name=besch]:checked').map(x => x.value);
 const bescheidSenden = (an, text) => { if (an.length && text) tu('bescheid', ich, an, text); };
 const BTEXT = {
   termin: () => `${offen.id ? 'Termin geändert' : 'Neuer Termin'}: ${w('tTitel')}, ${schoen(w('tTag'))}${$('#tGanz').checked ? '' : ', ' + w('tVon')}${w('tOrt') ? ', ' + w('tOrt') : ''}`,
-  aufgabe: () => `${offen.neu ? 'Neue Aufgabe' : 'Aufgabe'}: ${w('aText')}${w('aBis') ? ', bis ' + schoen(w('aBis')) : ''}${w('aWer') ? ', für ' + w('aWer') : ''}${$('#aKom') && w('aKom') ? '. Kommentar: ' + w('aKom') : ''}`,
+  aufgabe: () => `${offen.neu ? 'Neue Aufgabe' : 'Aufgabe'}: ${w('aText')}${w('aBis') ? (w('aFrist') ? ', am ' : ', bis ') + schoen(w('aBis')) : ''}${w('aWer') ? ', für ' + w('aWer') : ''}${$('#aKom') && w('aKom') ? '. Kommentar: ' + w('aKom') : ''}`,
   platz: () => `Essen am ${schoen(offen.d)}, ${offen.f === 'mittag' ? 'Mittag' : 'Abend'}: ${w('mFrei') || w('mRezept') || 'wieder frei'}${w('mWer') ? ', ' + w('mWer') + ' kocht' : ''}`,
   ckPlan: () => w('ckTag') ? `Essen am ${schoen(w('ckTag'))}, ${w('ckFeld') === 'mittag' ? 'Mittag' : 'Abend'}: ${offen.t}` : `Neues Rezept: ${offen.t}`,
   rezept: () => `${offen.z ? 'Rezept geändert' : 'Neues Rezept'}: ${w('zName')}`,
   zettel: () => `Neues auf der Einkaufsliste „${w('zListe')}"`,
-  einkaufNeu: () => `Einkauf: ${w('sArtikel')}${liste === 'Einkaufszettel' ? '' : ' (' + liste + ')'}`,
-  liEintrag: () => `Liste ${offL}: ${w('liText')}`
+  einkaufNeu: () => `Einkauf: ${w('sArtikel')}${liste === 'Einkaufszettel' ? '' : ' (' + liste + ')'}`
 };
 const zuWahl = (was, text) => `<label class="zuwahl">${person(D.zu[was]) ? bild(person(D.zu[was])) : ''}<span>${text}</span><select data-zu="${esc(was)}">${opt(D.personen.map(p => p.name), D.zu[was], 'niemand')}</select></label>`;
 const chips = () => `<div class="chips"><button class="chip" data-a="wer" data-w="" aria-pressed="${!wer}">Alle</button>${D.personen.map(p => `<button class="chip" style="${farbe(p.farbe)}" data-a="wer" data-w="${esc(p.name)}" aria-pressed="${wer === p.name}">${bild(p)}${esc(p.name)}</button>`).join('')}</div>`;
@@ -397,7 +405,10 @@ const alleT = () => extra ? extra.liste : D.termine.liste;
 const amTag = (d, w = passt) => alleT().filter(t => t.d <= d && t.dbis >= d && w(t.wer, t));
 const terminInfo = t => [t.ganz ? '' : t.von + (t.bis ? '-' + t.bis : ''), t.ort, t.erinnern >= 0 ? 'mit Erinnerung' : ''].filter(Boolean).join(' · ');
 const evKnopf = t => { const i = alleT().indexOf(t); if (t.fest) return `<div class="ev fest">${esc(t.t)}</div>`; return `<button class="ev" lang="de" style="${stil(t)}" data-a="termin" data-i="${i}"${t.fremd ? '' : ` data-zieh="termin:${i}"`}><span>${terminInfo(t) ? `<small>${esc(terminInfo(t))}</small>` : ''}${esc(t.t)}</span>${bilder(t.wer)}</button>`; };
-const faellig = a => a.bis ? (a.bis < heute() && !a.ok ? diff(a.bis, heute()) + (diff(a.bis, heute()) === 1 ? ' Tag' : ' Tage') + ' überfällig' : 'bis ' + wann(a.bis).replace(/^[HM](?=eute|orgen)/, x => x.toLowerCase())) : '';
+const klein1 = x => x.replace(/^[HM](?=eute|orgen)/, y => y.toLowerCase());
+/* „am": gehört genau auf diesen Tag und läuft danach weiter, bis es erledigt ist */
+const amTagF = a => a.frist === 'am' && a.bis;
+const faellig = a => amTagF(a) ? (a.bis < heute() && !a.ok ? 'offen seit ' : /^[HM](eute|orgen)/.test(wann(a.bis)) ? '' : 'am ') + klein1(wann(a.bis)) : a.bis ? (a.bis < heute() && !a.ok ? diff(a.bis, heute()) + (diff(a.bis, heute()) === 1 ? ' Tag' : ' Tage') + ' überfällig' : 'bis ' + wann(a.bis).replace(/^[HM](?=eute|orgen)/, x => x.toLowerCase())) : '';
 const karte = a => { const i = D.aufgaben.indexOf(a); return `<div class="karte tk ${a.ok ? 'ok' : ''}" data-zieh="aufgabe:${i}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${prioP(a)}${a.bis || a.wdh || a.notiz || a.kom ? `<small class="${a.bis && a.bis < heute() && !a.ok ? 'spaet' : ''}">${esc([faellig(a), a.wdh, a.notiz, komZahl(a)].filter(Boolean).join(' · '))}</small>` : ''}</button></div>`; };
 /* Prioritäten: je Person 1 (sehr dringend) bis 3 (geht so), gespeichert als Text wie „Anna 1, Tom 3" */
 const PRIO = { 1: 'sehr dringend', 2: 'wichtig', 3: 'geht so' };
@@ -522,7 +533,7 @@ const SEITEN = {
       <span class="wahl"><button data-a="kal" data-w="tag" aria-pressed="${kal === 'tag'}">Tag</button><button data-a="kal" data-w="woche" aria-pressed="${kal === 'woche'}">Woche</button><button data-a="kal" data-w="monat" aria-pressed="${kal === 'monat'}">Monat</button></span><button class="haupt" data-a="terminNeu" data-w="${kal === 'woche' && tage.includes(heute()) ? heute() : tagK}">Neuer Termin</button></div>${kal === 'monat' ? monate(m) : kal === 'woche' ? wochen(von) : tageLeiste()}${chips()}
       ${D.termine.status === 'fehlt' ? '<div class="hinweis"><span>Noch gibt es keinen Familienkalender. Die App legt ihn in deinem Google Kalender an.</span><button class="haupt" data-a="kalenderAnlegen">Jetzt anlegen</button></div>' : ''}
       ${D.termine.ohne.length ? `<div class="hinweis"><span>Dein Google-Konto hat keinen Zugriff auf: ${esc(D.termine.ohne.join(', '))}. Der Kalender muss für dich freigegeben sein.</span></div>` : ''}` +
-      (kal === 'tag' ? tagSicht(tagK) : kal === 'woche' ? `<div class="wochen">${tage.map((d, i) => { const e = essenAm(d), au = D.aufgaben.filter(a => !a.ok && a.bis === d && passt(a.wer ? [a.wer] : []));
+      (kal === 'tag' ? tagSicht(tagK) : kal === 'woche' ? `<div class="wochen">${tage.map((d, i) => { const e = essenAm(d), au = D.aufgaben.filter(a => !a.ok && (a.bis === d || d === heute() && amTagF(a) && a.bis < d) && passt(a.wer ? [a.wer] : []));
         return `<div class="tag ${d === heute() ? 'heute' : d < heute() && bis >= heute() ? 'vorbei' : ''}" data-ziel="tag:${d}"><div class="tagkopf"><button class="auf" data-a="oeffne" data-w="${d}" aria-label="${schoen(d)} öffnen"><b>${tag(d).getDate()}</b>${TAGE[i]}</button><button class="plus" data-a="terminNeu" data-w="${d}" aria-label="Neuer Termin am ${schoen(d)}">+</button></div>${amTag(d).map(evKnopf).join('')}
         ${au.length || (e && (e.mittag || e.abend)) ? `<div class="unten">${au.map(a => `<button data-a="aufgabe" data-i="${D.aufgaben.indexOf(a)}">Aufgabe: ${esc(a.t)}${a.wer ? ' (' + esc(a.wer) + ')' : ''}</button>`).join('')}${e && e.mittag ? `<button data-n="rezepte">Mittag: ${esc(e.mittag)}</button>` : ''}${e && e.abend ? `<button data-n="rezepte">Abend: ${esc(e.abend)}</button>` : ''}</div>` : ''}</div>`; }).join('')}</div>`
       : `<div class="wtage"><span></span>${TAGE.map(t => `<span>${t}</span>`).join('')}</div><div class="monat">${Array.from({ length: wz }, (_, k) => mwoche(tage.slice(k * 7, k * 7 + 7), m.getMonth())).join('')}</div>`);
@@ -538,7 +549,7 @@ const SEITEN = {
     const gruppe = (titel, l) => l.length ? `<p class="gruppe">${titel}</p>${l.map(zeile).join('')}` : '';
     return `<div class="kopf"><h1>Aufgaben</h1>${wahl}</div><div style="${p ? farbe(p.farbe) : ''}"><div class="person">${p ? bild(p, 'gross') : ALLE('gross')}<h1>${p ? esc(n) : 'Allgemein'}<span>${ok.length} von ${L.length} erledigt</span></h1><span class="balken"><i style="width:${L.length ? ok.length / L.length * 100 : 0}%"></i></span></div>
       <button class="haupt" data-a="aufgabeNeu" data-w="${esc(n)}" style="width:100%">Neue Aufgabe${p ? ' für ' + esc(n) : ''}</button>
-      ${gruppe('Überfällig', offen.filter(a => a.bis && a.bis < h))}${gruppe('Heute', offen.filter(a => a.bis === h))}${gruppe('Demnächst', offen.filter(a => a.bis > h))}${gruppe('Beliebiger Tag', offen.filter(a => !a.bis))}${offen.length ? '' : `<p class="leise" style="padding:18px 0">${L.length ? 'Alles erledigt.' : 'Noch keine Aufgaben.'}</p>`}${gruppe('Erledigt', ok)}<br></div>
+      ${gruppe('Überfällig', offen.filter(a => a.bis && a.bis < h && !amTagF(a)))}${gruppe('Heute', offen.filter(a => a.bis === h || amTagF(a) && a.bis < h))}${gruppe('Demnächst', offen.filter(a => a.bis > h))}${gruppe('Beliebiger Tag', offen.filter(a => !a.bis))}${offen.length ? '' : `<p class="leise" style="padding:18px 0">${L.length ? 'Alles erledigt.' : 'Noch keine Aufgaben.'}</p>`}${gruppe('Erledigt', ok)}<br></div>
       <div class="wechsel">${[null, ...D.personen].map(x => { const w = x ? x.name : '', z = auf(w).length; return `<button style="${x ? farbe(x.farbe) : ''}" data-a="todoP" data-w="${esc(w)}" data-ziel="wer:${esc(w)}" aria-pressed="${w === n}">${x ? bild(x) : ALLE()}${x ? esc(w) : 'Allgemein'}${z ? `<em>${z}</em>` : ''}</button>`; }).join('')}</div>`;
   },
   einkauf() {
@@ -559,9 +570,8 @@ const SEITEN = {
   },
   listen() {
     const g = {}; D.listen.forEach(x => (g[x.liste] = g[x.liste] || []).push(x)); if (offL && !g[offL]) g[offL] = [];
-    if (offL) { const l = g[offL]; return `<div class="kopf"><button data-a="liOffen" data-w="">‹ Alle Listen</button><h1>${esc(offL)}</h1>${l.length ? '<button class="weg" data-a="liWeg">Liste löschen</button>' : ''}</div>${zuWahl('liste:' + offL, 'Wer kümmert sich?')}
-      <form data-f="liEintrag"><div class="zeile"><input id="liText" placeholder="Neuer Eintrag" aria-label="Neuer Eintrag" autocomplete="off" required><button class="haupt">Dazu</button></div></form><ul>${l.slice().sort((a, b) => a.ok - b.ok).map(x => { const i = D.listen.indexOf(x); return `<li class="${x.ok ? 'fertig' : ''}">${haken('liHaken', i, x.ok, x.t)}<span class="t">${esc(x.t)}</span><button class="klein" data-a="liZuTodo" data-i="${i}">Als Aufgabe</button><button class="klein" data-a="liEintragWeg" data-i="${i}">Löschen</button></li>`; }).join('')}</ul>${l.length ? '' : leer('Noch keine Einträge.')}`; }
-    return `<div class="kopf"><h1>Listen</h1><button class="haupt" data-a="liNeu">Neue Liste</button></div><div class="karten">${Object.keys(g).map(n => { const f = g[n].filter(x => x.ok).length; return `<button class="karte" data-a="liOffen" data-w="${esc(n)}">${esc(n)}<small>${f} von ${g[n].length} erledigt</small><span class="balken"><i style="width:${f / g[n].length * 100}%"></i></span></button>`; }).join('')}</div>${Object.keys(g).length ? '' : leer('Für alles, was kein Einkauf ist: Geburtstag, Urlaub, Packliste.')}`;
+    if (offL) return projektSeite();
+    return `<div class="kopf"><h1>Projekte</h1><button class="haupt" data-a="liNeu">Neues Projekt</button></div><div class="karten">${Object.keys(g).map(n => { const [f, m] = projektStand(n), k = D.zu['liste:' + n]; return `<button class="karte" data-a="liOffen" data-w="${esc(n)}">${esc(n)}<small>${[m ? `${f} von ${m} Aufgaben erledigt` : g[n].length === 1 ? '1 Eintrag' : g[n].length + ' Einträge', k].filter(Boolean).map(esc).join(' · ')}</small>${m ? `<span class="balken"><i style="width:${f / m * 100}%"></i></span>` : ''}</button>`; }).join('')}</div>${Object.keys(g).length ? '' : leer('Für alles, was mehr ist als eine Aufgabe: Geburtstag, Urlaub, Umzug, Packliste.')}`;
   },
   routinen() {
     const kinder = D.routinen.filter(r => r.wer === D.kind);
@@ -600,7 +610,7 @@ const bereich = p => {
   ${teil('Routinen heute', n === D.kind ? `<span class="leise">${D.sterne} Sterne</span>` : '', ro.map(r => { const i = D.routinen.indexOf(r), an = r.tage[wtag()]; return `<div class="aufg ${an ? 'ok' : ''}"><button class="haken" data-a="routine" data-i="${i}" data-t="${wtag()}" aria-pressed="${an}" aria-label="${esc(r.t)}"><i></i></button><button data-a="routine" data-i="${i}" data-t="${wtag()}">${esc(r.t)}</button></div>`; }).join(''), 'Keine Routinen.')}
   ${teil('Kochen', '<button class="klein" data-n="rezepte">Essensplan</button>', koch.map(k => `<button class="zeig" data-a="platz" data-w="${k.d}|${k.f}"><span>${esc(k.t)}<small>${wann(k.d)}, ${k.f === 'mittag' ? 'Mittag' : 'Abend'}</small></span></button>`).join(''), 'Kein Gericht zugeteilt.')}
   ${teil('Einkauf', '', eink.map(l => { const o = D.einkauf.filter(a => a.liste === l && !a.ok).length; return `<button class="zeig" data-a="zuEinkauf" data-w="${esc(l)}"><span>${esc(l)}<small>${o ? o + ' Artikel offen' : 'nichts offen'}</small></span></button>`; }).join(''), 'Kein Einkaufszettel zugeteilt.')}
-  ${teil('Listen', '', li.map(l => { const x = D.listen.filter(y => y.liste === l), f = x.filter(y => y.ok).length; return `<button class="zeig" data-a="zuListe" data-w="${esc(l)}"><span>${esc(l)}<small>${f} von ${x.length} erledigt</small><span class="balken"><i style="width:${f / x.length * 100}%;background:var(--p)"></i></span></span></button>`; }).join(''), 'Keine Liste zugeteilt.')}
+  ${teil('Projekte', '', li.map(l => { const [f, m] = projektStand(l); return `<button class="zeig" data-a="zuListe" data-w="${esc(l)}"><span>${esc(l)}${m ? `<small>${f} von ${m} erledigt</small><span class="balken"><i style="width:${f / m * 100}%;background:var(--p)"></i></span>` : ''}</span></button>`; }).join(''), 'Kein Projekt zugeteilt.')}
   </div></div>`;
 };
 
@@ -690,7 +700,73 @@ const komTeil = a => `<div class="breit koms"><span class="leise">Kommentare</sp
 /* Die Aufgabe, wie sie nach einem Abgleich gerade aussieht */
 const offeneAufgabe = () => D.aufgaben.find(x => x === offen) || D.aufgaben.find(x => x.t === offen.t && x.z === offen.z) || D.aufgaben.find(x => x.t === offen.t) || offen;
 const komSenden = () => { const t = w('aKom').replace(/\s+/g, ' '), a = offen, d = new Date(); if (!t) return false; tu('aufgabeKommentar', a.z, a.t, `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())} ${(ich || 'Familie').replace(/:/g, ' ')}: ${t}`); return t; };
-const aufgabeMaske = a => { offen = a; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">${a.neu ? 'Neue Aufgabe' : 'Aufgabe'}</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Bis<input id="aBis" type="date" value="${a.bis}"></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label>${prioWahl(a)}${a.neu ? '' : `${komTeil(a)}<button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>`}${bescheidWahl()}${fuss(!a.neu && 'aufgabeWeg')}</form>`); if (a.neu) $('#aText').focus(); };
+/* Projekte: Bausteine wie in einem Notizbuch. Getippt wird direkt in der Seite, gespeichert kurz danach. */
+const ARTEN = [['', 'Aufgabe'], ['Stichpunkt', 'Stichpunkt'], ['Text', 'Text'], ['Überschrift', 'Überschrift']];
+let neuB = null, spT = null;
+const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6), schl = x => x.id || 'z' + x.z + '|' + x.t;
+const bloecke = () => { const l = D.listen.filter(x => x.liste === offL); if (neuB) l.push(neuB); return l.sort((a, b) => (a.pos || 0) - (b.pos || 0)); };
+const block = k => bloecke().find(x => schl(x) === k);
+const alsAufgabe = x => x.art ? null : D.aufgaben.find(a => a.notiz === offL && a.t === x.t.slice(0, 200)), blockOk = x => { const a = alsAufgabe(x); return a ? a.ok : x.ok; };
+const projektStand = n => { const l = D.listen.filter(x => x.liste === n && !x.art); return [l.filter(x => { const a = D.aufgaben.find(a => a.notiz === n && a.t === x.t.slice(0, 200)); return a ? a.ok : x.ok; }).length, l.length]; };
+const blockAendern = (x, f) => {
+  if (x === neuB) { Object.assign(neuB, f); if (!neuB.t) return; const n = neuB; neuB = null; return leise('blockSetzen', offL, n.id, { t: n.t, art: n.art, pos: n.pos, ok: !!n.ok }); }
+  const id = x.id || nid(), e = document.querySelector(`.bl[data-k="${CSS.escape(schl(x))}"]`); leise('blockSetzen', offL, id, f, { z: x.z, t: x.t });
+  if (e && !x.id) { e.dataset.k = id; $$('[data-w]', e).forEach(b => b.dataset.w = id); }
+};
+const blockLoeschen = x => { if (x === neuB) neuB = null; else leise('blockWeg', offL, x.id || '-', { z: x.z, t: x.t }); };
+const fokus = (k, stelle) => { const t = document.querySelector(`.bl[data-k="${CSS.escape(k)}"] textarea`); if (!t) return; t.focus(); const n = stelle === undefined ? t.value.length : stelle; t.setSelectionRange(n, n); t.scrollIntoView({ block: 'nearest' }); };
+const blockDazu = (nach, art, t = '') => {
+  const l = bloecke(), i = nach ? l.findIndex(x => schl(x) === nach) : l.length - 1, vor = l[i], danach = l[i + 1];
+  const pos = !vor ? 1000 : danach ? (vor.pos + danach.pos) / 2 : (vor.pos || 0) + 1000, n = { id: nid(), t: '', art, pos };
+  if (neuB && !neuB.t) neuB = null;
+  neuB = n; if (t) blockAendern(n, { t }); male(); fokus(n.id, t ? 0 : undefined);
+};
+const blockRuecken = r => {
+  const k = schl(offen), l = bloecke(), i = l.findIndex(x => schl(x) === k), j = i + r; $('#dlg').close(); if (i < 0 || j < 0 || j >= l.length) return;
+  const a = l[r < 0 ? j - 1 : j], b = l[r < 0 ? j : j + 1]; blockAendern(l[i], { pos: a && b ? (a.pos + b.pos) / 2 : a ? a.pos + 1000 : b.pos - 1000 }); male();
+};
+/* Speichert, was gerade getippt wurde. Wird mit jedem Verlassen, jeder neuen Zeile und nach kurzer Pause aufgerufen. */
+const sichern = () => { clearTimeout(spT); $$('.bl textarea').forEach(t => { const x = block(t.closest('.bl').dataset.k), v = t.value.trim(); if (x && v && v !== x.t) blockAendern(x, { t: v }); }); };
+const hoehe = t => { t.style.height = '0'; t.style.height = t.scrollHeight + 'px'; };
+const projektSeite = () => {
+  const l = bloecke(), da = D.listen.some(x => x.liste === offL);
+  setTimeout(() => $$('.bl textarea').forEach(hoehe));
+  return `<div class="kopf projk"><button data-a="liOffen" data-w="">‹ Projekte</button><h1>${esc(offL)}</h1>${da ? `${pushLeute().length ? '<button data-a="liBescheid">Bescheid geben</button>' : ''}<button data-a="liUmbenennen">Umbenennen</button><button class="weg" data-a="liWeg">Löschen</button>` : ''}</div>${zuWahl('liste:' + offL, 'Wer kümmert sich?')}
+    <div class="proj">${l.map(x => { const k = esc(schl(x)), a = alsAufgabe(x), ok = !x.art && blockOk(x), p = a && person(a.wer), art = { 'Stichpunkt': 'punktz', 'Text': 'textz', 'Überschrift': 'kopfz' }[x.art] || 'aufgz'; return `<div class="bl ${art}${ok ? ' fertig' : ''}" data-k="${k}">${x.art ? x.art === 'Stichpunkt' ? '<i class="blp"></i>' : '' : `<button class="haken" data-a="blHaken" data-w="${k}" aria-pressed="${ok}" aria-label="${esc(x.t || 'Aufgabe')} erledigt"><i></i></button>`}<div><textarea rows="1" aria-label="${x.art || 'Aufgabe'}" placeholder="${x.art === 'Text' ? 'Schreib los' : x.art || 'Aufgabe'}" enterkeyhint="${x.art === 'Text' ? 'enter' : 'next'}">${esc(x.t)}</textarea>${a ? `<span class="prios"><b style="${p ? farbe(p.farbe) : ''}">${esc(a.wer || 'Allgemein')}${a.bis ? ', ' + esc(faellig(a)) : ''}</b></span>` : ''}</div><button class="klein blm" data-a="blMenu" data-w="${k}" aria-label="Optionen">⋮</button></div>`; }).join('')}${l.length ? '' : leer('Noch leer. Fang unten mit einer Aufgabe, einem Stichpunkt oder Text an.')}</div>
+    <div class="blneu">${ARTEN.map(([k, n]) => `<button data-a="blNeu" data-w="${k}">+ ${n}</button>`).join('')}</div>`;
+};
+document.addEventListener('input', ev => {
+  const t = ev.target, b = t.closest && t.closest('.bl'); if (!b) return;
+  const x = block(b.dataset.k), m = /^(?:([-*•])|(\[ ?\])|(#+)) /.exec(t.value), zu = m && (m[1] ? 'Stichpunkt' : m[2] ? '' : 'Überschrift');
+  if (x && m && zu !== x.art) { const v = t.value.slice(m[0].length); blockAendern(x, v.trim() ? { art: zu, t: v.trim() } : { art: zu }); const k = b.dataset.k; if (!v && x !== neuB) x.t = ''; male(); const n = document.querySelector(`.bl[data-k="${CSS.escape(k)}"] textarea`); if (n) { n.value = v; fokus(k, 0); } return; }
+  hoehe(t); clearTimeout(spT); spT = setTimeout(sichern, 900);
+});
+document.addEventListener('keydown', ev => {
+  const t = ev.target, b = t.closest && t.closest('.bl'); if (!b || t.tagName !== 'TEXTAREA' || ev.isComposing) return;
+  const x = block(b.dataset.k); if (!x) return;
+  const wandeln = () => { const v = t.value; blockAendern(x, { art: 'Text' }); const k = b.dataset.k; male(); const n = document.querySelector(`.bl[data-k="${CSS.escape(k)}"] textarea`); if (n) { n.value = v; hoehe(n); } fokus(k, 0); };
+  if (ev.key === 'Enter' && !ev.shiftKey && x.art !== 'Text') {
+    ev.preventDefault(); if (!t.value.trim()) return wandeln();
+    const v = t.value.slice(0, t.selectionStart), n = t.value.slice(t.selectionEnd), art = x.art === 'Überschrift' ? 'Text' : x.art;
+    if (!v.trim()) { sichern(); return blockDazu(b.dataset.k, art); }
+    t.value = v; sichern(); blockDazu(b.dataset.k, art, n.trim());
+  } else if (ev.key === 'Backspace' && !t.selectionStart && !t.selectionEnd) {
+    if (t.value) { if (x.art !== 'Text') { ev.preventDefault(); sichern(); wandeln(); } return; }
+    ev.preventDefault(); const l = bloecke(), vor = l[l.indexOf(x) - 1]; blockLoeschen(x); male(); if (vor) fokus(schl(vor));
+  }
+});
+/* Mehrere Zeilen eingefügt: je Zeile ein Baustein, außer im Fließtext */
+document.addEventListener('paste', ev => {
+  const t = ev.target, b = t.closest && t.closest('.bl'), x = b && block(b.dataset.k), z = x && x.art !== 'Text' && ((ev.clipboardData || {}).getData ? ev.clipboardData.getData('text') : '').split(/\r?\n/).map(s => s.replace(/^\s*(?:[-*•]|\[[ x]?\]|\d+[.)])\s+/, '').trim()).filter(Boolean);
+  if (!z || z.length < 2) return;
+  ev.preventDefault(); t.setRangeText(z[0], t.selectionStart, t.selectionEnd, 'end'); sichern(); let k = b.dataset.k; z.slice(1, 60).forEach(s => { blockDazu(k, x.art === 'Überschrift' ? 'Text' : x.art, s); k = document.activeElement.closest('.bl').dataset.k; }); fokus(k);
+});
+document.addEventListener('focusout', ev => {
+  const b = ev.target.tagName === 'TEXTAREA' && ev.target.closest('.bl'); if (!b) return;
+  sichern(); const k = b.dataset.k, leerN = !ev.target.value.trim();
+  setTimeout(() => { if (document.activeElement && document.activeElement.closest('.bl') || $('#dlg').open || ansicht !== 'listen') return; const x = leerN && block(k); if (x) blockLoeschen(x); if (x || wartet) { rechne(); male(); } }, 400);
+});
+const aufgabeMaske = a => { offen = a; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">${a.neu ? 'Neue Aufgabe' : 'Aufgabe'}</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Fällig<select id="aFrist"><option value="">bis zum Tag</option><option value="am"${a.frist === 'am' ? ' selected' : ''}>genau am Tag</option></select></label><label>Datum<input id="aBis" type="date" value="${a.bis}"></label><label class="breit">Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label>${prioWahl(a)}${a.neu ? '' : `${komTeil(a)}<button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>`}${bescheidWahl()}${fuss(!a.neu && 'aufgabeWeg')}</form>`); if (a.neu) $('#aText').focus(); };
 /* Cookidoo: Die Anmeldung läuft einmal über das eigene Skript, das Passwort wird weder hier noch dort gespeichert. */
 const ckId = r => (/^https:\/\/cookidoo\.de\/recipes\/recipe\/de-DE\/(r\d+)/m.exec(r.text || '') || [])[1];
 const ckFehler = e => e.dort || e.zugang ? e.message : 'Cookidoo geht nur online.';
@@ -749,14 +825,22 @@ const AKT = {
   aufgabeNeu(e) { aufgabeMaske({ neu: true, t: '', wer: e.w || '', bis: '', wdh: '', notiz: '', prio: '' }); },
   aufgabe(e) { aufgabeMaske(D.aufgaben[+e.i]); }, aufgabeWeg() { const a = offen; frage(`„${a.t}" löschen?`, () => tu('aufgabeWeg', a.z, a.t)); },
   erledigt() { const a = offen; $('#dlg').close(); fertig(a, !a.ok); },
-  fertigWeg() { const l = D.aufgaben.filter(a => a.ok); frage(`${l.length} erledigte Aufgaben löschen?`, () => l.forEach(a => tu('aufgabeWeg', a.z, a.t))); },
+  fertigWeg() { const l = D.aufgaben.filter(a => a.ok); frage(`${l.length} erledigte Aufgaben löschen?`, () => { l.forEach(a => { const x = D.listen.find(x => !x.art && !x.ok && x.liste === a.notiz && x.t === a.t); if (x) tu('blockSetzen', x.liste, x.id || nid(), { ok: true }, { z: x.z, t: x.t }); }); l.forEach(a => tu('aufgabeWeg', a.z, a.t)); }); },
   einkauf(e) { const a = D.einkauf[+e.i]; a.ok = !a.ok; male(); tu('einkaufHaken', a.z, a.t, a.ok); }, aufraeumen() { tu('einkaufAufraeumen', liste); },
   einkaufWeg() { const n = liste, k = 'einkauf:' + n, z = D.einkauf.filter(a => a.liste === n).length, fest = n === 'Einkaufszettel', los = () => { liste = 'Einkaufszettel'; if (D.zu[k]) tu('zustaendig', k, ''); if (z) tu('einkaufWeg', n); else male(); }; if (!z) return los(); frage(fest ? `Alle ${z} Artikel vom Einkaufszettel löschen?` : `Liste „${n}" mit ${z === 1 ? 'einem Artikel' : z + ' Artikeln'} löschen?`, los, fest ? 'Leeren' : 'Löschen'); },
   liste(e) { liste = e.w; male(); }, listeNeu() { dialog('<form data-f="listeNeu" class="maske"><label class="breit">Name der Liste<input id="lName" placeholder="Baumarkt" required autocomplete="off"></label>' + fuss() + '</form>'); },
-  liOffen(e) { offL = e.w; male(); }, liNeu() { dialog('<form data-f="liNeu" class="maske"><label class="breit">Name der Liste<input id="liName" placeholder="Urlaub 2027" required autocomplete="off"></label>' + fuss() + '</form>'); },
-  liHaken(e) { const x = D.listen[+e.i]; x.ok = !x.ok; male(); tu('listeHaken', x.z, x.t, x.ok); }, liEintragWeg(e) { const x = D.listen[+e.i]; tu('listeEintragWeg', x.z, x.t); },
-  liWeg() { const n = offL; frage(`Liste „${n}" mit allen Einträgen löschen?`, () => { offL = ''; tu('listeWeg', n); }); },
-  liZuTodo(e) { const x = D.listen[+e.i]; aufgabeMaske({ neu: true, t: x.t, wer: '', bis: '', wdh: '', notiz: x.liste, prio: '' }); },
+  liOffen(e) { offL = e.w; neuB = null; male(); $('#seite').scrollTop = 0; },
+  liUmbenennen() { dialog(`<form data-f="liUm" class="maske"><label class="breit">Name des Projekts<input id="liName" value="${esc(offL)}" required autocomplete="off" maxlength="60"></label>${fuss()}</form>`); },
+  liBescheid() { const t = `Projekt ${offL}: Es gibt etwas Neues.`; dialog(`<form data-f="bescheid"><h2>Wem Bescheid geben?</h2><p class="leise">${esc(t)}</p>${bescheidWahl()}<div class="fuss"><button type="button" data-a="zu">Abbrechen</button><button class="haupt">Senden</button></div></form>`); offen = t; },
+  blNeu(e) { sichern(); neuB = null; blockDazu(null, e.w); },
+  blHaken(e) { const x = block(e.w); if (!x) return; sichern(); const ok = !blockOk(x), a = alsAufgabe(x); blockAendern(x, { ok }); if (a && a.ok !== ok) fertig(a, ok); else male(); },
+  blMenu(e) { sichern(); const x = block(e.w); if (!x) return; offen = x; const a = alsAufgabe(x); dialog(`<h2 class="kuerzen">${esc(x.t || 'Eintrag')}</h2><p class="leise" style="margin:0 0 8px">Umwandeln in</p><div class="arten">${ARTEN.map(([k, n]) => `<button type="button" data-a="blArt" data-w="${k}" aria-pressed="${x.art === k}">${n}</button>`).join('')}</div><div class="blmenu">${!x.art && x.t && !a ? '<button type="button" data-a="blZuordnen">Jemandem zuordnen</button>' : ''}${a ? '<button type="button" data-a="blZeigen">Aufgabe öffnen</button>' : ''}<button type="button" data-a="blHoch">Nach oben</button><button type="button" data-a="blRunter">Nach unten</button><button type="button" class="weg" data-a="blWeg">Löschen</button></div><div class="fuss"><button type="button" data-a="zu">Schließen</button></div>`); },
+  blArt(e) { const x = block(schl(offen)); $('#dlg').close(); if (!x) return; blockAendern(x, { art: e.w }); male(); },
+  blHoch() { blockRuecken(-1); }, blRunter() { blockRuecken(1); },
+  blWeg() { const x = block(schl(offen)); $('#dlg').close(); if (x) blockLoeschen(x); male(); },
+  blZuordnen() { aufgabeMaske({ neu: true, t: offen.t.slice(0, 200), wer: '', bis: '', wdh: '', notiz: offL, prio: '' }); }, blZeigen() { const a = alsAufgabe(offen); if (a) aufgabeMaske(a); },
+  liNeu() { dialog('<form data-f="liNeu" class="maske"><label class="breit">Name des Projekts<input id="liName" placeholder="Urlaub 2027" required autocomplete="off"></label>' + fuss() + '</form>'); },
+  liWeg() { const n = offL; frage(`Projekt „${n}" mit allen Einträgen löschen?`, () => { offL = ''; neuB = null; tu('listeWeg', n); }); },
   essW(e) { essW = +e.i; male(); }, rezept(e) { rezeptMaske(D.rezepte[+e.i] || { t: '', zutaten: '', text: '', portionen: '' }); },
   rezeptWeg() { const r = offen, plan = D.essen.some(e => e.mittag === r.t || e.abend === r.t); frage(`Rezept „${r.t}" ganz löschen?${plan ? ' Im Essensplan bleibt der Name stehen.' : ''}`, () => tu('rezeptWeg', r.z, r.t)); },
   ck() { ckDialog(); if (!ckL.length) $('#ckWas').focus(); },
@@ -900,10 +984,11 @@ const FORM = {
     }
     return t.id ? tu('terminAendern', t.kal, t.id, t.d, a) : tu('terminNeu', { ...a, lid: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) });
   },
-  aufgabe() { const a = offen; const x = { t: w('aText'), wer: w('aWer'), bis: w('aBis'), wdh: w('aWdh'), notiz: w('aNotiz'), prio: prioText() }; if (!a.neu) komSenden(); return a.neu ? tu('aufgabeNeu', x) : tu('aufgabeAendern', a.z, a.t, { ...x, ok: a.ok }); },
+  aufgabe() { const a = offen; const x = { t: w('aText'), wer: w('aWer'), bis: w('aBis'), wdh: w('aWdh'), notiz: w('aNotiz'), prio: prioText(), frist: w('aFrist') }; if (!a.neu) komSenden(); return a.neu ? tu('aufgabeNeu', x) : tu('aufgabeAendern', a.z, a.t, { ...x, ok: a.ok }); },
   einkaufNeu: () => tu('einkaufNeu', artikel(w('sArtikel')).map(a => ({ ...a, liste }))),
   listeNeu() { liste = w('lName').slice(0, 40); male(); melde('Trag den ersten Artikel ein, dann bleibt die Liste bestehen.'); },
-  liNeu() { offL = w('liName').slice(0, 60); male(); }, liEintrag: () => tu('listeEintrag', offL, [w('liText')]),
+  liNeu() { offL = w('liName').slice(0, 60); neuB = { id: nid(), t: '', art: '', pos: 1000 }; const k = neuB.id; male(); setTimeout(() => fokus(k), 60); },
+  liUm() { const n = w('liName').slice(0, 60), alt = offL; if (!n || n === alt) return; if (D.listen.some(x => x.liste === n)) return melde('Ein Projekt mit diesem Namen gibt es schon.'), false; const k = D.zu['liste:' + alt]; offL = n; if (k) { tu('zustaendig', 'liste:' + n, k); tu('zustaendig', 'liste:' + alt, ''); } return tu('listeName', alt, n); },
   rezept() { const r = offen; return tu('rezeptSpeichern', r.z || 0, r.t, { t: w('zName'), zutaten: w('zZutaten'), text: w('zText'), portionen: w('zPort') }); },
   platz() { setze([{ d: offen.d, feld: offen.f, t: w('mFrei') || w('mRezept') }]); const k = 'essen:' + offen.d + '|' + offen.f, p = w('mFrei') || w('mRezept') ? w('mWer') : ''; if ((D.zu[k] || '') !== p) tu('zustaendig', k, p); const n = w('mRezept') && !w('mFrei') ? +w('mFuer') || 0 : 0; if (fuer(offen.d + '|' + offen.f) !== n) tu('zustaendig', k + '|p', n ? String(n) : ''); },
   zettelWahl() {
@@ -1143,7 +1228,7 @@ const wetter = () => {
   wetterMalen(); if (!ortW) return; const o = ortW;
   fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(x => { if (ortW !== o) return; const neu = !wTag(heute()); W = { ort: o.n, h: x.hourly, d: x.daily }; schreib('wetter', W); wetterMalen(); if (neu && (ansicht === 'heute' || ansicht === 'kalender' && kal === 'tag') && !tippt()) male(); }).catch(() => { if (!wTag(heute())) { clearTimeout(wT); wT = setTimeout(wetter, 6e4); } });
 };
-const tippt = () => $('#dlg').open || !!zug || $$('main input:not([type=number]):not([type=checkbox]):not([type=file])').some(e => e.value);
+const tippt = () => $('#dlg').open || !!(document.activeElement && document.activeElement.closest('.bl')) || !!zug || $$('main input:not([type=number]):not([type=checkbox]):not([type=file])').some(e => e.value);
 $('#dlg').addEventListener('close', () => setTimeout(() => { if (wartet && !tippt()) { rechne(); male(); } }));
 let letzterTag = heute();
 setInterval(() => { uhr(); if (heute() !== letzterTag) { if (tagK === letzterTag) tagK = heute(); letzterTag = heute(); if (!tippt()) { rechne(); male(); } else wartet = true; abgleich(); } }, 10000);
@@ -1162,7 +1247,7 @@ const BEISPIEL = () => {
       termine: { status: 'ok', ohne: [], von: plus(h, -400), bis: plus(h, 400), liste: [T(0, 'Turnen', '16:00', '17:00', ['Emma'], 'Sporthalle'), T(1, 'Zahnarzt', '09:30', '10:15', ['Tom']), T(2, 'Babyschwimmen', '10:00', '11:00', ['Anna', 'Lea'], 'Hallenbad'), T(3, 'Yoga', '19:00', '20:00', ['Anna']), T(4, 'Oma und Opa zu Besuch', '', '', ['Anna', 'Tom', 'Emma', 'Lea'], '', 1), T(4, 'Spielplatz mit Nele', '15:00', '16:30', ['Emma']), T(5, 'Rennradtour', '10:00', '13:00', ['Tom']), T(2, 'Kita zu', '', '', ['Emma'], '', 11), { ...T(4, 'Erster Weihnachtstag', '', '', []), d: '2026-12-25', dbis: '2026-12-25', fest: true }, { ...T(4, 'Zweiter Weihnachtstag', '', '', []), d: '2026-12-26', dbis: '2026-12-26', fest: true }, { ...T(4, 'Neujahr', '', '', []), d: '2027-01-01', dbis: '2027-01-01', fest: true }, T(8, 'Schornsteinfeger', '08:00', '09:00', []), T(4, 'Kino', '20:00', '22:00', ['Tom', 'Anna']), T(8, 'U4 Untersuchung', '11:00', '12:00', ['Lea', 'Anna'], 'Kinderarzt'), T(9, 'Turnen', '16:00', '17:00', ['Emma'], 'Sporthalle'), { ...T(11, 'Winterausfahrt', '10:00', '12:30', ['Tom'], 'Vereinsheim'), kal: 'verein', fremd: true }] },
       einkauf: [['Milch', '2 l', 'Kühlregal'], ['Bananen', '', 'Obst & Gemüse'], ['Windeln', '1 Pck.', 'Baby & Kind'], ['Schrauben', '', 'Sonstiges', 'Baumarkt']].map((x, i) => ({ z: i + 2, ok: false, t: x[0], menge: x[1], kat: x[2], notiz: '', liste: x[3] || 'Einkaufszettel' })),
       zu: { 'einkauf:Einkaufszettel': 'Anna', 'einkauf:Baumarkt': 'Tom', 'liste:Kindergeburtstag': 'Anna', ['essen:' + h + '|abend']: 'Tom', ['essen:' + plus(h, 1) + '|abend']: 'Anna' },
-      listen: ['Einladungen schreiben', 'Kuchen backen', 'Deko besorgen'].map((t, i) => ({ z: nr(), t, ok: !i, liste: 'Kindergeburtstag' })),
+      listen: [['Überschrift', 'Vorbereitung'], ['', 'Einladungen schreiben', true], ['', 'Kuchen backen'], ['', 'Deko besorgen'], ['Überschrift', 'Essen'], ['Text', 'Mittags etwas Warmes, nachmittags nur Kuchen und Obst.'], ['Stichpunkt', 'Nudeln mit Tomatensoße'], ['Stichpunkt', 'Muffins und Melone'], ['Überschrift', 'Spiele'], ['Stichpunkt', 'Topfschlagen'], ['Stichpunkt', 'Schatzsuche im Garten']].map(([art, t, ok], i) => ({ z: nr(), id: 'b' + i, t, art, ok: !!ok, pos: (i + 1) * 1000, liste: 'Kindergeburtstag' })),
       essen: Array.from({ length: 14 }, (_, i) => ({ d: plus(mo, i), mittag: '', abend: { [wtag()]: 'Chili sin carne', [wtag() + 1]: 'Kürbissuppe', 8: 'Linsencurry', 10: 'Chili sin carne' }[i] || '' })),
       rezepte: [['Chili sin carne', '150 g Bulgur\n1 Dose Kidneybohnen\n1 Dose Mais\n2 Dosen gehackte Tomaten\n1 Paprika\n1 Zwiebel\nKreuzkümmel\nZimt\nSchokolade\nPetersilie\n1 Baguette'], ['Kürbissuppe', '1 Hokkaido-Kürbis\n1 Zwiebel\n2 Kartoffeln\n1 Dose Kokosmilch\nIngwer\nGemüsebrühe'], ['Linsencurry', '200 g rote Linsen\n1 Dose Kokosmilch\n1 Dose gehackte Tomaten\n1 Zwiebel\nCurrypulver\n250 g Reis']].map((x, i) => ({ z: i + 2, t: x[0], zutaten: x[1], text: '', portionen: '3' })),
       aufgaben: [A('Biotonne rausstellen', 'Tom', 1, 'wöchentlich'), A('Kinderarzt anrufen', 'Anna', 3), A('Winterreifen prüfen', 'Tom', -2), A('Geschenk für Nele besorgen', '', 5), A('Keller aufräumen', '', null), A('Kaffeemaschine entkalken', '', null), A('Urlaub planen', '', null), A('Fotos sortieren', 'Tom', null), A('Reifendruck prüfen', 'Tom', 0), A('Bild für Oma malen', 'Emma', null), A('Paket wegbringen', 'Anna', null, '', true)],
@@ -1178,10 +1263,12 @@ const lokal = (P, name, a) => {
   const fix = x => ({ ...x, dbis: x.dbis > x.d ? x.dbis : x.d, ganz: !x.von, bis: x.von && !x.bis ? p2(Math.min(23, +x.von.slice(0, 2) + 1)) + x.von.slice(2) : x.von ? x.bis : '' });
   const neuT = (x, id) => (x.wdh ? serienTage(x, P.termine.von, P.termine.bis) : [x.d]).forEach(d => L.push(fix({ ...x, d, dbis: plus(d, diff(x.d, x.dbis > x.d ? x.dbis : x.d)), id, kal: 'lokal', serie: !!x.wdh })));
   const termin = () => L.findIndex(t => t.id === a[1] && t.d === a[2]);
+  const blk = (id, alt) => P.listen.find(x => x.id === id) || (alt && (P.listen.find(x => x.liste === a[0] && x.z === alt.z && x.t === alt.t) || P.listen.find(x => x.liste === a[0] && x.t === alt.t)));
   const naechste = (s, w) => { const d = tag(s), m = k => iso(new Date(d.getFullYear(), d.getMonth() + k, Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth() + k + 1, 0).getDate()))), f = { 'täglich': k => plus(s, k), 'wöchentlich': k => plus(s, 7 * k), 'monatlich': m, 'jährlich': k => m(12 * k) }[w]; let k = 1; while (f && f(k) <= h) k++; return f ? f(k) : s; };
   const F = {
     einkaufNeu: () => a[0].forEach(x => P.einkauf.push(neu({ ok: false, notiz: '', ...x }))), einkaufHaken: () => an(P.einkauf, x => x.ok = a[2]), einkaufWeg: () => P.einkauf = P.einkauf.filter(x => x.liste !== a[0]), einkaufAufraeumen: () => P.einkauf = P.einkauf.filter(x => !x.ok || x.liste !== a[0]),
-    listeEintrag: () => a[1].forEach(t => P.listen.push(neu({ t, ok: false, liste: a[0] }))), listeHaken: () => an(P.listen, x => x.ok = a[2]), listeEintragWeg: () => weg(P.listen), listeWeg: () => P.listen = P.listen.filter(x => x.liste !== a[0]),
+    listeEintrag: () => a[1].forEach(t => P.listen.push(neu({ t, ok: false, liste: a[0] }))), listeHaken: () => an(P.listen, x => x.ok = a[2]), listeEintragWeg: () => weg(P.listen), listeWeg: () => P.listen = P.listen.filter(x => x.liste !== a[0]), listeName: () => P.listen.forEach(x => { if (x.liste === a[0]) x.liste = a[1]; }),
+    blockSetzen: () => { let x = blk(a[1], a[3]); if (!x) { if (!a[2].t) return; P.listen.push(x = { z: nr(), t: '', ok: false, liste: a[0], art: '', pos: 0, id: a[1] }); } Object.assign(x, a[2], { id: x.id || a[1] }); }, blockWeg: () => { const x = blk(a[1], a[2]); if (x) P.listen.splice(P.listen.indexOf(x), 1); },
     essenSetzen: () => a[0].forEach(x => { let e = P.essen.find(y => y.d === x.d); if (!e) P.essen.push(e = { d: x.d, mittag: '', abend: '' }); e[x.feld] = x.t; }),
     rezeptSpeichern: () => { if (!a[1]) return P.rezepte.push(neu(a[2])); an(P.rezepte, x => Object.assign(x, a[2])); P.essen.forEach(e => ['mittag', 'abend'].forEach(f => { if (e[f] === a[1]) e[f] = a[2].t; })); }, rezeptWeg: () => weg(P.rezepte),
     personSpeichern: () => { if (!a[1]) return P.personen.push(neu(a[2])); an(P.personen, x => Object.assign(x, a[2]), 'name'); if (a[1] !== a[2].name) { [...P.aufgaben, ...P.routinen].forEach(x => { if (x.wer === a[1]) x.wer = a[2].name; }); Object.keys(P.zu).forEach(k => { if (P.zu[k] === a[1]) P.zu[k] = a[2].name; }); if (P.kind === a[1]) P.kind = a[2].name; } }, personWeg: () => weg(P.personen, 'name'),
