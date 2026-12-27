@@ -67,6 +67,10 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .wtag{display:grid;grid-template-columns:86px 30px 1fr auto;gap:10px;align-items:center;min-height:46px;border-top:1px solid var(--linie);font-weight:600}.wtag small{font-weight:400;font-size:14px}
 .wzeile{width:100%;display:flex;align-items:center;gap:10px;background:var(--feld);text-align:left;margin-bottom:12px;padding:6px 12px}.wzeile small{font-weight:400;color:var(--leise);margin-left:auto}
 /* Tag */
+.hseite{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px;align-items:start}.hd{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;margin:0 0 10px;font-size:22px}.hd span{font:600 15px "Nunito Sans",sans-serif;color:var(--leise)}.hd:not(:first-child){margin-top:26px}
+.hks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;align-items:start}.hks:empty{display:none}.hk{border-radius:18px;padding:12px;background:color-mix(in srgb,var(--p,#9aa7ad) 13%,var(--bg))}.hk.schmal{background:var(--feld);padding:6px 12px}
+.hw{display:flex;align-items:center;gap:12px;background:none;padding:0;margin-bottom:6px;min-height:52px;width:100%;text-align:left;font:600 20px Fredoka,sans-serif}.hev{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;text-align:left;font-weight:700;font-size:17px;line-height:1.25;border-radius:0;overflow-wrap:anywhere}.hev+.hev{border-top:1px solid color-mix(in srgb,var(--p,#9aa7ad) 28%,var(--bg))}.hev .ht{flex:1;min-width:0}.hev small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.hev .um{flex:0 0 58px;font-size:16px;overflow-wrap:normal}.hev .bilder{margin:0}.hev em{font:700 13px "Nunito Sans",sans-serif;background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 9px;white-space:nowrap}.hev.aus{opacity:.5}
+.hfrei{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;color:var(--leise);font-weight:600}.hfrei .chip{color:var(--ink)}
 .tagsicht{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
 .ganz{display:grid;gap:6px;margin-bottom:12px}.ganz .ev{min-height:44px;display:flex;align-items:center;gap:10px;font-size:15px}.ganz .ev>span:first-child{flex:1}.ganz .bilder{margin:0}
 .uhren{position:relative;border:1px solid var(--linie);border-radius:14px;overflow:hidden}.std{height:var(--h);border-top:1px solid var(--linie);display:flex}.std:first-child{border-top:0}.std span{width:52px;flex:none;font-size:13px;font-weight:600;color:var(--leise);text-align:right;padding:3px 8px 0 0}.std button{flex:1;background:none;border-radius:0;min-height:0;border-left:1px solid var(--linie)}
@@ -177,7 +181,7 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding
 @media(max-width:1100px) and (min-width:701px){body{grid-template-columns:92px minmax(0,1fr)}aside{padding:14px 6px}aside .uhrzeit{padding:0 0 8px;text-align:center;font-size:13px}aside .uhrzeit .zahl{font-size:24px}#wetter .wstd,#wetter small{display:none}#wetter .wj{flex-direction:column;gap:0;font-size:15px}nav button{flex-direction:column;gap:2px;font-size:13px;padding:6px 0;min-height:58px;justify-content:center}}
 @media(max-width:700px){dialog.blatt{width:100vw;max-width:100vw;height:94dvh;max-height:94dvh;margin:auto 0 0;border-radius:20px 20px 0 0}.nurbreit,aside .zuletzt{display:none!important}.nurschmal{display:inline-grid!important;place-items:center;min-width:44px;padding:0!important}.nurschmal svg{width:22px;height:22px}}
 @media(max-width:1300px) and (min-width:701px){main.kal .kopf{gap:8px}main.kal .kopf h1{font-size:28px}main.kal .kopf button{padding:0 11px}}
-@media(max-width:1000px){.tagsicht{grid-template-columns:minmax(0,1fr)}.neben{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}}
+@media(max-width:1000px){.hseite,.tagsicht{grid-template-columns:minmax(0,1fr)}.neben{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}}
 @media(max-width:900px){.zwei{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
  body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}aside{order:2;border:0;border-top:1px solid var(--linie);overflow:hidden;flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));gap:0}aside .uhrzeit{display:none}
@@ -218,13 +222,14 @@ const wann = s => s === heute() ? 'Heute' : s === plus(heute(), 1) ? 'Morgen' : 
 const TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], wtag = () => (new Date().getDay() + 6) % 7;
 const STERN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 const BEREICHE = [
+  ['heute', 'Heute', 'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2M4.600 4.600l1.400 1.400M18 18l1.400 1.400M4.600 19.400L6 18M18 6l1.400-1.400'],
   ['kalender', 'Kalender', 'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5'], ['todos', 'Aufgaben', 'M4 4h5v16H4zM12 4h5v10h-5zM20 4v6'],
   ['einkauf', 'Einkauf', 'M2 3h3l3 12h11l2-8H6M9 20h.01M18 20h.01'], ['rezepte', 'Rezepte', 'M6 2v7a2 2 0 004 0V2M8 11v11M17 22V2c-3 2-4 6-3 11h3'],
   ['listen', 'Listen', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4'],
   ['routinen', 'Routinen', 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z'], ['personen', 'Personen', 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 010 7M18 14.5c2.500 1 4 3.500 4 6.500'],
   ['einstellungen', 'Einstellungen', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4a3 3 0 100 6 3 3 0 000-6zM8 14a3 3 0 100 6 3 3 0 000-6z']
 ];
-const RAD = () => `<button class="nurschmal" data-n="einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${BEREICHE[7][2]}"/></svg></button>`;
+const RAD = () => `<button class="nurschmal" data-n="einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${BEREICHE[8][2]}"/></svg></button>`;
 const KATS = ['Obst & Gemüse', 'Brot', 'Kühlregal', 'Tiefkühl', 'Vorrat', 'Getränke', 'Drogerie', 'Baby & Kind', 'Sonstiges'];
 const WOERTER = [
   [/windel|feuchtt|brei|schnuller/i, 'Baby & Kind'], [/tomaten.*dose|gehackt|passiert|bohnen|linsen|mais|kokosmilch|nudel|spaghetti|reis\b|bulgur|mehl|zucker|salz|öl\b|dose|kaffee|tee\b|müsli|gewürz|kümmel|curry|zimt|brühe|schoko|passata/i, 'Vorrat'],
@@ -243,7 +248,7 @@ const sammeln = l => { const g = {}; l.forEach(a => {
   const o = g[k] = g[k] || { ...a, n: 0, e, aus: [] }; if (m) o.n += parseFloat(m[1].replace(',', '.')); if (!o.aus.includes(a.aus)) o.aus.push(a.aus);
 }); return Object.values(g).map(o => ({ ...o, menge: o.n ? (String(Math.round(o.n * 100) / 100).replace('.', ',') + ' ' + (o.e === 'Dose' && o.n > 1 ? 'Dosen' : o.e)).trim() : '' })); };
 
-let ich = '', D = null, ansicht = 'kalender', extra = null, wer = '', kal = 'monat', tagK = heute(), liste = 'Einkaufszettel', offL = '', essW = 0, todoP = '', wem = null, todoA = innerWidth > 700 ? 'board' : 'liste';
+let ich = '', D = null, ansicht = 'heute', startS = '', extra = null, wer = '', kal = 'monat', tagK = heute(), liste = 'Einkaufszettel', offL = '', essW = 0, todoP = '', wem = null, todoA = innerWidth > 700 ? 'board' : 'liste';
 
 /* Speicher auf dem Gerät: S ist der letzte Stand aus Google, Q sind Änderungen, die noch hochgeladen werden müssen.
    Angezeigt wird immer S mit allen Änderungen aus Q darauf. */
@@ -372,7 +377,38 @@ const tagSicht = d => {
     ${ro.length ? teil('Routinen', '', ro.map(r => { const i = D.routinen.indexOf(r), an = r.tage[wt]; return `<div class="aufg ${an ? 'ok' : ''}"><button class="haken" data-a="routine" data-i="${i}" data-t="${wt}" aria-pressed="${an}" aria-label="${esc(r.t)}"><i></i></button><button data-a="routine" data-i="${i}" data-t="${wt}">${esc(r.t)}<small>${esc(r.wer)}</small></button></div>`; }).join('')) : ''}
     </div></div>`;
 };
+/* Heute: wer hat wann was, was gibt es zu essen, was ist fällig. Ab 18 Uhr steht der nächste Tag im Mittelpunkt. */
+const hEv = (t, d, leute) => {
+  const j = new Date(), n = p2(j.getHours()) + ':' + p2(j.getMinutes()), von = t.d < d ? '00:00' : t.von, bis = t.dbis > d ? '24:00' : t.bis || t.von, h = d === heute() && !t.ganz, min = x => +x.slice(0, 2) * 60 + +x.slice(3), in_ = h ? min(von) - min(n) : 0;
+  const um = t.ganz ? '' : t.d < d ? 'bis ' + t.bis : t.von, z = !h ? '' : bis <= n && bis !== von ? 'aus' : von <= n && n < bis ? 'jetzt' : in_ > 0 && in_ <= 120 ? (in_ < 60 ? `in ${in_} Min.` : in_ < 90 ? 'in 1 Std.' : 'in 2 Std.') : '';
+  const unter = [t.ganz ? (t.dbis > d ? 'bis ' + schoen(t.dbis, { weekday: 'long', day: 'numeric', month: 'long' }) : 'ganztägig') : t.bis && t.d === d && t.bis !== t.von ? 'bis ' + (t.dbis > d ? wann(t.dbis) + ' ' : '') + t.bis : '', t.ort].filter(Boolean).join(', ');
+  return `<button class="hev ${z === 'aus' ? 'aus' : ''}" data-a="termin" data-i="${alleT().indexOf(t)}">${um ? `<span class="um">${um}</span>` : ''}<span class="ht">${esc(t.t)}${unter ? `<small>${esc(unter)}</small>` : ''}</span>${leute ? bilder(t.wer) : ''}${z && z !== 'aus' ? `<em>${z}</em>` : ''}</button>`;
+};
+const hTag = d => amTag(d, () => true).sort((a, b) => b.ganz - a.ganz || ((a.d < d ? '' : a.von) < (b.d < d ? '' : b.von) ? -1 : 1));
+const hKarten = d => {
+  const P = D.personen.slice().sort((a, b) => (b.name === ich) - (a.name === ich)), L = hTag(d).filter(t => !t.fest), bek = t => t.wer.filter(person), fuerAlle = t => !bek(t).length || (P.length > 2 && bek(t).length === P.length), alle = L.filter(fuerAlle), frei = [];
+  const k = P.map(p => { const l = L.filter(t => !fuerAlle(t) && t.wer.includes(p.name)); if (!l.length) { frei.push(p); return ''; } return `<section class="hk" style="${farbe(p.farbe)}"><button class="hw" data-a="zuPerson" data-w="${esc(p.name)}">${bild(p, 'gross')}<span>${esc(p.name)}</span></button>${l.map(t => hEv(t, d)).join('')}</section>`; }).join('');
+  return `<div class="hks">${alle.length ? `<section class="hk"><div class="hw">${ALLE('gross')}<span>Alle</span></div>${alle.map(t => hEv(t, d)).join('')}</section>` : ''}${k}</div>${frei.length ? `<div class="hfrei"><span>${L.length ? 'Nichts vor' : 'Keine Termine'}</span>${frei.map(p => `<button class="chip" style="${farbe(p.farbe)}" data-a="zuPerson" data-w="${esc(p.name)}">${bild(p)}${esc(p.name)}</button>`).join('')}</div>` : ''}`;
+};
+const hWetter = d => { const w = wTag(d); return w ? `<button class="wzeile" data-a="wetterZeigen">${wIcon(w.c)}<span>${WETTER(w.c)[0].replace(/^./, x => x.toUpperCase())}, ${w.tief}° bis ${w.hoch}°</span><small>${w.n} % ${wNass(w.c)}</small></button>` : ''; };
+const hFest = d => hTag(d).filter(t => t.fest).map(t => esc(t.t)).join(', ');
+const heuteSeite = () => {
+  const h = heute(), m = plus(h, 1), std = new Date().getHours(), abend = std >= 18, jetzt = p2(std) + ':' + p2(new Date().getMinutes());
+  const kopf = (t, d) => `<h2 class="hd">${t}<span>${schoen(d, { weekday: 'long', day: 'numeric', month: 'long' })}${hFest(d) ? ', ' + hFest(d) : ''}</span></h2>`, kurz = l => `<div class="hk schmal">${l.map(t => hEv(t, l.d, true)).join('')}</div>`;
+  const noch = Object.assign(hTag(h).filter(t => !t.fest && (t.ganz || t.dbis > h || (t.bis || t.von) > jetzt)), { d: h }), mo = Object.assign(hTag(m).filter(t => !t.fest), { d: m });
+  const teil = (t, knopf, inhalt) => `<section><h2>${t}${knopf}</h2>${inhalt}</section>`;
+  const au = nachDatum(D.aufgaben.filter(a => !a.ok && a.bis && a.bis <= (abend ? m : h))), offenA = D.aufgaben.filter(a => !a.ok).length - au.length;
+  const E = [...(std < 15 ? [[h, 'mittag', 'Heute Mittag']] : []), ...(std < 21 ? [[h, 'abend', 'Heute Abend']] : []), ...(abend ? [[m, 'mittag', 'Morgen Mittag'], [m, 'abend', 'Morgen Abend']] : [])].map(([d, f, t]) => { const e = essenAm(d), k = D.zu['essen:' + d + '|' + f]; return e ? `<button class="zeig" data-a="platz" data-w="${d}|${f}"><span><small>${t}${k ? ', ' + esc(k) + ' kocht' : ''}</small>${e[f] ? esc(e[f]) : 'noch offen'}</span></button>` : ''; }).join('');
+  const listenE = [...new Set(D.einkauf.filter(a => !a.ok).map(a => a.liste))], ro = D.routinen.filter(r => !r.tage[wtag()]);
+  return `<div class="kopf mitrad"><h1>${std < 11 ? 'Guten Morgen' : std < 18 ? 'Hallo zusammen' : 'Guten Abend'}</h1><button class="haupt nurbreit" data-a="terminNeu" data-w="${h}">Neuer Termin</button>${RAD()}</div>
+  <div class="hseite"><div>${abend ? `${noch.length ? kopf('Heute noch', h) + kurz(noch) : ''}${kopf('Morgen', m)}${hWetter(m)}${hKarten(m)}` : `${kopf('Heute', h)}${hWetter(h)}${hKarten(h)}${kopf('Morgen', m)}${mo.length ? kurz(mo) : leer('Keine Termine.')}`}</div>
+  <div class="neben">${teil('Essen', '<button class="klein" data-n="rezepte">Plan</button>', E || leer('Heute ist alles gegessen.'))}
+  ${teil('Aufgaben', '<button class="klein" data-n="todos">Alle</button>', (au.map(a => { const i = D.aufgaben.indexOf(a), p = person(a.wer), t = [a.wer || 'Allgemein', a.bis === h ? '' : faellig(a)].filter(Boolean).join(' · '); return `<div class="aufg" style="${p ? farbe(p.farbe) : ''}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}<small class="${a.bis < h ? 'spaet' : ''}">${esc(t)}</small></button></div>`; }).join('') || leer('Heute ist nichts fällig.')) + (offenA ? `<p class="leise" style="margin:8px 0 0">${offenA} weitere offen, ohne Termin oder später.</p>` : ''))}
+  ${listenE.length ? teil('Einkauf', '', listenE.map(l => { const n = D.einkauf.filter(a => a.liste === l && !a.ok).length; return `<button class="zeig" data-a="zuEinkauf" data-w="${esc(l)}"><span>${esc(l)}<small>${n} Artikel offen</small></span></button>`; }).join('')) : ''}
+  ${ro.length ? teil('Routinen', '<button class="klein" data-n="routinen">Alle</button>', ro.map(r => { const i = D.routinen.indexOf(r), p = person(r.wer); return `<div class="aufg" style="${p ? farbe(p.farbe) : ''}"><button class="haken" data-a="routine" data-i="${i}" data-t="${wtag()}" aria-pressed="false" aria-label="${esc(r.t)}"><i></i></button><button data-a="routine" data-i="${i}" data-t="${wtag()}">${esc(r.t)}<small>${esc(r.wer)}</small></button></div>`; }).join('')) : ''}</div></div>`;
+};
 const SEITEN = {
+  heute: heuteSeite,
   einstellungen() {
     extra = null; const T = D.termine, zeile = (f, name, sub, knopf) => `<div class="kz"><span class="punkt" style="${farbe(f)}"></span><span>${esc(name)}<small>${esc(sub)}</small></span>${knopf}</div>`, sel = (id, l, v) => `<select id="${id}">${l.map(x => `<option value="${x[0]}"${String(x[0]) === String(v) ? ' selected' : ''}>${x[1]}</option>`).join('')}</select>`;
     const std = Array.from({ length: 24 }, (_, i) => [i, p2(i) + ':00']);
@@ -393,7 +429,7 @@ const SEITEN = {
       ${fotos.l.length ? `<p class="leise" style="margin:4px 0 8px">${fotos.l.length === 1 ? '1 Foto' : fotos.l.length + ' Fotos'}, antippen entfernt eins</p><div class="fotos">${fotos.l.map((f, i) => `<button data-a="fotoWeg" data-i="${i}" aria-label="Foto ${i + 1} entfernen" style="background-image:url(${f.klein})"></button>`).join('')}</div>` : ''}
       <div class="fuss" style="margin-top:14px">${fotos.l.length ? '<button class="weg" data-a="fotosWeg">Alle entfernen</button>' : ''}<button class="haupt" data-a="rahmenAn">Jetzt zeigen</button></div></section>
     <section><h2>Dieses Gerät</h2><p class="leise">Gilt nur hier, nicht auf den anderen Geräten.</p>
-      <label class="tz"><span>App startet mit</span>${sel('gIch', [['', 'Kalender'], ...D.personen.map(p => [esc(p.name), 'Seite von ' + esc(p.name)])], esc(ich))}</label>
+      <label class="tz"><span>App startet mit</span>${sel('gStart', [['', 'Heute'], ['kalender', 'Kalender'], ...D.personen.map(p => [esc(p.name), 'Seite von ' + esc(p.name)])], esc(startS))}</label>
       <label class="tz"><span>Kalender zeigt zuerst</span>${sel('gKal', [['tag', 'Tag'], ['woche', 'Woche'], ['monat', 'Monat']], lies('kal', 'monat'))}</label>
       <div class="tz"><span>Wetter für</span><button data-a="ort">${ortW ? esc(ortW.n) : 'Ort wählen'}</button></div></section>
     <section><h2>Geräte und Zugänge</h2><p class="leise">Neues Handy oder Tablet? QR-Code anzeigen, mit der Kamera scannen, fertig. Ein verlorenes Gerät sperrst du unter „Zugänge verwalten".</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="haupt" data-a="einladen">Gerät hinzufügen</button><button data-a="geraete">Zugänge verwalten</button></div></section>
@@ -478,7 +514,7 @@ const bereich = p => {
   const heuteT = amTag(h, l => l.includes(n)).length, rOffen = ro.filter(r => !r.tage[wtag()]).length, faell = L.filter(a => a.bis && a.bis <= h).length;
   const auf = a => { const i = D.aufgaben.indexOf(a), t = [faellig(a), a.wdh, a.notiz].filter(Boolean).join(' · '); return `<div class="aufg">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${t ? `<small class="${a.bis && a.bis < h ? 'spaet' : ''}">${esc(t)}</small>` : ''}</button></div>`; };
   const teil = (titel, knopf, inhalt, nichts) => `<section><h2>${titel}${knopf}</h2>${inhalt || leer(nichts)}</section>`;
-  return `<div style="${farbe(p.farbe)}"><div class="kopf ichkopf">${bild(p, 'gross')}<h1>${esc(n)}</h1><button data-a="ich" data-w="${esc(ich === n ? '' : n)}" aria-pressed="${ich === n}">${ich === n ? 'Startet hier' : 'Das bin ich'}</button><button data-a="person" data-i="${D.personen.indexOf(p)}">Profil</button></div>
+  return `<div style="${farbe(p.farbe)}"><div class="kopf ichkopf">${bild(p, 'gross')}<h1>${esc(n)}</h1><button data-a="ich" data-w="${esc(ich === n ? '' : n)}" aria-pressed="${ich === n}">Das bin ich</button><button data-a="person" data-i="${D.personen.indexOf(p)}">Profil</button></div>
   <div class="kurz"><div><span class="zahl">${heuteT}</span>Termine heute</div><div><span class="zahl">${faell}</span>Aufgaben fällig</div><div><span class="zahl">${L.length}</span>Aufgaben offen</div><div><span class="zahl">${rOffen}</span>Routinen offen</div></div>
   <div class="bereich">
   ${teil('Termine', `<button class="klein" data-a="woche" data-w="${esc(n)}">Kalender</button>`, T.map(([d, l]) => `<h3>${wann(d)}</h3>${l.map(evKnopf).join('')}`).join(''), 'Keine Termine in den nächsten 14 Tagen.')}
@@ -493,7 +529,7 @@ const bereich = p => {
 let maleSpaeter = false;
 function male() {
   if (zug && zug.aktiv) { maleSpaeter = true; return; }
-  $('#nav').innerHTML = BEREICHE.map(b => `<button data-n="${b[0]}"${b[0] === 'einstellungen' ? ' class="zuletzt"' : ''}${b[0] === ansicht ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b[2]}"/></svg>${b[1]}</button>`).join('');
+  $('#nav').innerHTML = BEREICHE.map(b => `<button data-n="${b[0]}"${b[0] === 'einstellungen' ? ' class="zuletzt"' : b[0] === 'personen' ? ' class="nurbreit"' : ''}${b[0] === ansicht ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b[2]}"/></svg>${b[1]}</button>`).join('');
   status();
   if (!D) return;
   const alt = {}, fokus = document.activeElement && document.activeElement.id, board = $('.board'), links = board ? board.scrollLeft : 0;
@@ -507,7 +543,8 @@ function male() {
   const lz = $('.leiste [aria-pressed=true]'); if (lz) lz.parentNode.scrollLeft = lz.offsetLeft - lz.parentNode.offsetLeft - (lz.parentNode.clientWidth - lz.offsetWidth) / 2;
   if (fokus) { const f = document.getElementById(fokus); if (f && f.closest('main')) f.focus({ preventScroll: true }); }
 }
-const gehe = a => { ansicht = a; if (a === 'rezepte') ckHolen(12e4); male(); $('#seite').scrollTop = 0; };
+const startseite = () => { ansicht = startS === 'kalender' ? 'kalender' : startS && D && person(startS) ? 'personen' : 'heute'; if (ansicht === 'personen') wem = startS; };
+const gehe = a => { ansicht = a; if (a === 'heute') { extra = null; tagK = heute(); } if (a === 'rezepte') ckHolen(12e4); male(); $('#seite').scrollTop = 0; };
 
 /* Dialoge */
 let ja = null, offen = null;
@@ -647,7 +684,7 @@ const AKT = {
   routineWeg(e) { const r = D.routinen[+e.i]; frage(`„${r.t}" löschen? Die Sterne dieser Woche dafür entfallen.`, () => tu('routineWeg', r.z, r.t)); },
   belohnungWeg(e) { const b = D.belohnungen[+e.i]; frage(`„${b.t}" löschen?`, () => tu('belohnungWeg', b.z, b.t)); },
   einloesen(e) { const b = D.belohnungen[+e.i]; frage(`„${b.t}" für ${b.sterne} Sterne einlösen?`, () => tu('einloesen', b.z, b.t).then(ok => ok && melde('Eingelöst. Viel Spaß!')), 'Einlösen'); },
-  wem(e) { wem = e.w; male(); $('#seite').scrollTop = 0; }, ich(e) { ich = e.w; schreib('ich', ich); male(); melde(ich ? `Auf diesem Gerät startet die App jetzt bei ${ich}.` : 'Die App startet wieder mit dem Kalender.'); },
+  zuPerson(e) { wem = e.w; gehe('personen'); }, wem(e) { wem = e.w; male(); $('#seite').scrollTop = 0; }, ich(e) { ich = e.w; schreib('ich', ich); male(); melde(ich ? `Auf diesem Gerät steht ${ich} unter „Heute" jetzt vorne.` : 'Die Reihenfolge ist wieder wie bei „Personen".'); },
   zuTodo(e) { todoP = e.w; todoA = 'liste'; gehe('todos'); }, zuEinkauf(e) { liste = e.w; gehe('einkauf'); }, zuListe(e) { offL = e.w; gehe('listen'); },
   person(e) { personMaske(D.personen[+e.i] || { name: '', farbe: '#0f766e', kal: '', foto: '' }); },
   personWeg() { const p = offen; frage(`${p.name} entfernen? Termine und Aufgaben bleiben erhalten.`, () => { if (wer === p.name) wer = ''; tu('personWeg', p.z, p.name); }, 'Entfernen'); },
@@ -902,7 +939,7 @@ const rahmenLesen = () => { R = { ...R, nach: +w('rNach'), takt: +w('rTakt'), na
 document.addEventListener('change', async ev => {
   const f = ev.target.id;
   if (['rNach', 'rTakt', 'rNacht', 'rTermine', 'rVon', 'rBis'].includes(f)) { rahmenLesen(); if (f === 'rNacht') male(); return; }
-  if (f === 'gIch') { ich = ev.target.value; return schreib('ich', ich); }
+  if (f === 'gStart') { startS = ev.target.value; return schreib('start', startS); }
   if (f === 'gKal') { kal = ev.target.value; return schreib('kal', kal); }
   if (ev.target.id !== 'rFotos') return;
   const l = [...ev.target.files], n = l.length; let gut = 0, voll = false; if (!n) return;
@@ -932,7 +969,7 @@ const blaettern = async () => {
 };
 const zeigeRahmen = () => {
   const r = $('#rahmen'); if (r.open || zug) return;
-  if (!tippt() && D) { tagK = heute(); wer = ''; kal = lies('kal', 'monat'); if (!ich || !person(ich)) ansicht = 'kalender'; else { ansicht = 'personen'; wem = ich; } male(); $('#seite').scrollTop = 0; }
+  if (!tippt() && D) { tagK = heute(); wer = ''; kal = lies('kal', 'monat'); extra = null; startseite(); male(); $('#seite').scrollTop = 0; }
   reihe = []; r.showModal(); rahmenText(); blaettern(); clearInterval(taktUhr); taktUhr = setInterval(blaettern, R.takt * 1000); wachbleiben();
 };
 $('#rahmen').addEventListener('click', () => $('#rahmen').close());
@@ -970,13 +1007,13 @@ const wetterMalen = () => {
 };
 const wetter = () => {
   wetterMalen(); if (!ortW) return; const o = ortW;
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(x => { if (ortW !== o) return; const neu = !wTag(heute()); W = { ort: o.n, h: x.hourly, d: x.daily }; schreib('wetter', W); wetterMalen(); if (neu && ansicht === 'kalender' && kal === 'tag' && !tippt()) male(); }).catch(() => {});
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(x => { if (ortW !== o) return; const neu = !wTag(heute()); W = { ort: o.n, h: x.hourly, d: x.daily }; schreib('wetter', W); wetterMalen(); if (neu && (ansicht === 'heute' || ansicht === 'kalender' && kal === 'tag') && !tippt()) male(); }).catch(() => {});
 };
 const tippt = () => $('#dlg').open || !!zug || $$('main input:not([type=number]):not([type=checkbox]):not([type=file])').some(e => e.value);
 $('#dlg').addEventListener('close', () => setTimeout(() => { if (wartet && !tippt()) { rechne(); male(); } }));
 let letzterTag = heute();
 setInterval(() => { uhr(); if (heute() !== letzterTag) { if (tagK === letzterTag) tagK = heute(); letzterTag = heute(); if (!tippt()) { rechne(); male(); } else wartet = true; abgleich(); } }, 10000);
-setInterval(() => { if (kal === 'tag' && ansicht === 'kalender' && tagK === heute() && !tippt() && !$('#rahmen').open) male(); }, 60000);
+setInterval(() => { if (ansicht === 'heute' && !tippt() && !$('#rahmen').open) male(); if (kal === 'tag' && ansicht === 'kalender' && tagK === heute() && !tippt() && !$('#rahmen').open) male(); }, 60000);
 setInterval(() => { if (!document.hidden) abgleich(); }, 60000); setInterval(wetter, 18e5); setInterval(wetterMalen, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) abgleich(); }); addEventListener('online', abgleich); addEventListener('offline', () => { online = false; status(); });
 
@@ -1029,7 +1066,7 @@ const lokal = (P, name, a) => {
 };
 if (probe) S = BEISPIEL();
 if (S) rechne();
-if (ich && D && person(ich)) ansicht = 'personen';
+startS = lies('start', ''); startseite();
 uhr(); male(); wetter();
 let neuDa = null; try { neuDa = sessionStorage.getItem('neuDa'); sessionStorage.removeItem('neuDa'); } catch (e) {}
 if (fremdV) frage('Dieser Link verbindet das Gerät mit einer anderen Familie. Nur bestätigen, wenn du ihn selbst angefordert hast. Noch nicht hochgeladene Änderungen gehen dabei verloren.', () => { ['stand', 'offen', 'zeit'].forEach(k => localStorage.removeItem('familie.' + k)); V = fremdV; schreib('verbindung', V); festmachen(); }, 'Wechseln');
