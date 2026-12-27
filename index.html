@@ -83,7 +83,7 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .einst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start}.einst>section{border:1px solid var(--linie);border-radius:18px;padding:18px}.einst h2{margin-bottom:6px}.einst .leise{margin:0 0 12px}
 .kz{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--linie);font-weight:600}.kz>span:nth-child(2){flex:1}.kz small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
 .abgl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sanft);border-radius:14px;padding:10px 12px;margin-bottom:10px}.abgl span{flex:1 1 150px;font-weight:600}.abgl button{background:var(--bg)}
-.nurschmal{display:none!important}
+.nurschmal{display:none!important}@media(min-width:701px){.nurhandy{display:none}}
 aside .zuletzt{margin-top:auto}
 /* Board */
 .board{display:flex;gap:14px;flex:1;overflow-x:auto;padding-bottom:12px;align-items:stretch}
@@ -412,7 +412,7 @@ const heuteSeite = () => {
   <div class="neben">${teil('Essen', '<button class="klein" data-n="rezepte">Plan</button>', E || leer('Heute ist alles gegessen.'))}
   ${teil('Aufgaben', '<button class="klein" data-n="todos">Alle</button>', (au.map(a => { const i = D.aufgaben.indexOf(a), p = person(a.wer), t = [a.wer || 'Allgemein', a.bis === h ? '' : faellig(a)].filter(Boolean).join(' · '); return `<div class="aufg" style="${p ? farbe(p.farbe) : ''}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}<small class="${a.bis < h ? 'spaet' : ''}">${esc(t)}</small></button></div>`; }).join('') || leer('Heute ist nichts fällig.')) + (offenA ? `<p class="leise" style="margin:8px 0 0">${offenA} weitere offen, ohne Termin oder später.</p>` : ''))}
   ${listenE.length ? teil('Einkauf', '', listenE.map(l => { const n = D.einkauf.filter(a => a.liste === l && !a.ok).length; return `<button class="zeig" data-a="zuEinkauf" data-w="${esc(l)}"><span>${esc(l)}<small>${n} Artikel offen</small></span></button>`; }).join('')) : ''}
-  ${ro.length ? teil('Routinen', '<button class="klein" data-n="routinen">Alle</button>', ro.map(r => { const i = D.routinen.indexOf(r), p = person(r.wer); return `<div class="aufg" style="${p ? farbe(p.farbe) : ''}"><button class="haken" data-a="routine" data-i="${i}" data-t="${wtag()}" aria-pressed="false" aria-label="${esc(r.t)}"><i></i></button><button data-a="routine" data-i="${i}" data-t="${wtag()}">${esc(r.t)}<small>${esc(r.wer)}</small></button></div>`; }).join('')) : ''}</div></div>`;
+  ${teil('Routinen', '<button class="klein" data-n="routinen">Alle</button>', ro.map(r => { const i = D.routinen.indexOf(r), p = person(r.wer); return `<div class="aufg" style="${p ? farbe(p.farbe) : ''}"><button class="haken" data-a="routine" data-i="${i}" data-t="${wtag()}" aria-pressed="false" aria-label="${esc(r.t)}"><i></i></button><button data-a="routine" data-i="${i}" data-t="${wtag()}">${esc(r.t)}<small>${esc(r.wer)}</small></button></div>`; }).join('') || leer(D.routinen.length ? 'Für heute alles geschafft.' : 'Noch keine Routinen.')).replace('<section>', `<section${D.routinen.length ? '' : ' class="nurhandy"'}>`)}</div></div>`;
 };
 const SEITEN = {
   heute: heuteSeite,
@@ -536,7 +536,7 @@ const bereich = p => {
 let maleSpaeter = false;
 function male() {
   if (zug && zug.aktiv) { maleSpaeter = true; return; }
-  $('#nav').innerHTML = BEREICHE.map(b => `<button data-n="${b[0]}"${b[0] === 'einstellungen' ? ' class="zuletzt"' : b[0] === 'personen' ? ' class="nurbreit"' : ''}${b[0] === ansicht ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b[2]}"/></svg>${b[1]}</button>`).join('');
+  $('#nav').innerHTML = BEREICHE.map(b => `<button data-n="${b[0]}"${b[0] === 'einstellungen' ? ' class="zuletzt"' : b[0] === 'routinen' ? ' class="nurbreit"' : ''}${b[0] === ansicht ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b[2]}"/></svg>${b[1]}</button>`).join('');
   status();
   if (!D) return;
   const alt = {}, fokus = document.activeElement && document.activeElement.id, board = $('.board'), links = board ? board.scrollLeft : 0;
