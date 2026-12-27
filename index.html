@@ -281,7 +281,7 @@ if (V) schreib('verbindung', V);
 const post = async daten => {
   const ab = new AbortController(), t = setTimeout(() => ab.abort(), 45000);
   try {
-    const x = await (await fetch(V.api, { method: 'POST', body: JSON.stringify({ code: V.code, ...daten }), signal: ab.signal })).json();
+    const x = await (await fetch(V.api, { method: 'POST', body: JSON.stringify({ code: V.code, ...daten }), signal: ab.signal, keepalive: JSON.stringify(daten).length < 3e4 })).json();
     if (x.zugang === false) { const e = new Error('Dieser Zugang ist nicht mehr gültig.'); e.zugang = true; throw e; }
     if (x.fehler) { const e = new Error(x.fehler); e.dort = true; throw e; }
     return x;
@@ -299,11 +299,17 @@ const rechne = () => {
   Q.forEach(o => { try { lokal(D, o.name, o.args); } catch (e) {} });
   D.termine.liste.sort((x, y) => x.d + x.von < y.d + y.von ? -1 : 1);
 };
+/* Schickt alles, was in einem Zug entstanden ist, gemeinsam los, zum Beispiel Aufgabe und Bescheid.
+   Läuft gerade schon ein Abgleich, überholt der Bescheid ihn. Doppelt kommt er nicht an: Das Skript merkt sich jede Kennung. */
+const gleich = name => {
+  if (name === 'bescheid' && beschaeftigt && !probe && V) post({ ops: [Q[Q.length - 1]] }).catch(() => {});
+  else queueMicrotask(abgleich);
+};
 const tu = (name, ...a) => {
   Q.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, args: a });
   if (probe) { lokal(S, name, a); Q = []; }
   else if (!schreib('offen', Q)) melde('Der Speicher auf diesem Gerät ist voll.');
-  rechne(); male(); abgleich();
+  rechne(); male(); gleich(name);
   return Promise.resolve(true);
 };
 /* Wochenplan aus Cookidoo holen: alle 15 Minuten, beim Öffnen der Rezepte früher */
@@ -345,7 +351,7 @@ const leise = (name, ...a) => {
   const o = Q[Q.length - 1], neu = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, args: a };
   if (name === 'blockSetzen' && !beschaeftigt && o && o.name === name && o.args[1] === a[1]) Q[Q.length - 1] = { ...neu, args: [a[0], a[1], { ...o.args[2], ...a[2] }, o.args[3] || a[3]] }; else Q.push(neu);
   if (probe) { lokal(S, name, a); Q = []; } else if (!schreib('offen', Q)) melde('Der Speicher auf diesem Gerät ist voll.');
-  const w = wartet; rechne(); wartet = w; abgleich(); return Promise.resolve(true);
+  const w = wartet; rechne(); wartet = w; gleich(name); return Promise.resolve(true);
 };
 async function abgleich() {
   if (probe || !V || beschaeftigt) return;
