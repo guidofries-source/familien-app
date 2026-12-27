@@ -1,5 +1,5 @@
 // Hält die App auf dem Gerät bereit, damit sie auch ohne Internet startet. Daten speichert die App selbst.
-const NAME = 'familie-26', DATEIEN = ['./', 'index.html', 'qr.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const NAME = 'familie-27', DATEIEN = ['./', 'index.html', 'qr.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 const PRIVAT = 'familie-privat';
 const SCHRIFT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
@@ -14,8 +14,6 @@ self.addEventListener('fetch', e => {
     return netz;
   }));
 });
-/* Wohin eine Mitteilung beim Antippen führt, steht genauso in der App */
-const zielVon = t => /^(neuer )?termin(?! ?heute)/i.test(t) ? 'kalender' : /^((neue )?aufgabe|kommentar)/i.test(t) ? 'todos' : /^(einkauf|neues auf der einkauf)/i.test(t) ? 'einkauf' : /^(essen|neues rezept|rezept)/i.test(t) ? 'rezepte' : /^(liste|projekt)/i.test(t) ? 'listen' : 'heute';
 /* Mitteilungen: Der Push-Dienst weckt nur, den Text holt das Gerät mit seinem eigenen Zugang ab. */
 self.addEventListener('push', e => e.waitUntil((async () => {
   let l = [];
@@ -26,7 +24,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     if (l.length) { v.seit = l[l.length - 1].i; v.letzte = l[l.length - 1]; await c.put('zugang', new Response(JSON.stringify(v))); } else if (v.letzte && Date.now() - v.letzte.i < 6e5) l = [v.letzte];
   } catch (err) {}
   if (!l.length) return self.registration.showNotification('Familie', { body: 'Es gibt etwas Neues.', icon: 'icon-180.png', tag: 'neu' });
-  for (const n of l) await self.registration.showNotification(n.v || 'Familie', { body: n.t, icon: 'icon-180.png', tag: String(n.i), data: zielVon(n.t) });
+  for (const n of l) await self.registration.showNotification(n.v || 'Familie', { body: n.t, icon: 'icon-180.png', tag: String(n.i), data: 'mitteilung' });
 })()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();

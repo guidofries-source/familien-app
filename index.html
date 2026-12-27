@@ -85,7 +85,7 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .koms{display:grid;gap:8px}.koms>span{font-size:14px}.kom{position:relative;background:var(--feld);border-radius:12px;padding:10px 48px 10px 12px;margin-bottom:8px}.kom p{margin:0;overflow-wrap:anywhere}.kom small{color:var(--leise);font-size:13px}.kom button{position:absolute;top:2px;right:2px;font-size:20px}
 @media(max-width:480px){.maske .fuss button{padding-inline:11px}}
 .glocke{position:relative;width:44px;padding:0!important;display:grid;place-items:center;flex:none}.glocke svg{width:24px;height:24px}.glocke i{position:absolute;top:7px;right:8px;width:11px;height:11px;border-radius:50%;background:var(--rot);border:2px solid var(--bg)}
-.mitt{display:block;width:100%;height:auto;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:14px;font-weight:400}.mitt small{display:block;color:var(--leise);font-size:13px}.mitt small b{color:var(--rot)}.mitt strong{display:block}.mitt span{white-space:pre-line;overflow-wrap:anywhere}
+.mitt{background:var(--feld);border-radius:14px;margin-bottom:8px;overflow:hidden}.mitt>button{display:block;width:100%;height:auto;text-align:left;padding:12px 14px;border-radius:0;background:none;font-weight:400}.mitt small{display:block;color:var(--leise);font-size:13px}.mitt small b{color:var(--rot)}.mitt strong{display:block}.mitt span{white-space:pre-line;overflow-wrap:anywhere}.reakt{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 10px 10px}.reakt button{min-width:44px;padding:0;font-size:22px;background:none;border:2px solid transparent;border-radius:12px}.reakt .klein{font-size:15px;padding:0 8px;margin-left:auto}.reakt [aria-pressed=true]{background:var(--bg);border-color:var(--knopf)}.antw{padding:0 10px 10px}
 .proj{max-width:760px}.bl{display:flex;align-items:flex-start;gap:4px;border-radius:12px;padding:1px 0}.bl:focus-within{background:var(--feld)}.bl>div{flex:1;min-width:0}.bl textarea{display:block;width:100%;min-height:0;height:36px;border:0;background:none;border-radius:0;padding:7px 4px;resize:none;overflow:hidden;font:inherit;font-size:16px;line-height:22px;outline:none;color:var(--ink)}.bl textarea::placeholder{color:var(--leise);opacity:.65}.bl .haken{flex:none;width:36px;min-height:36px;height:36px;padding:0;margin:0}.bl .blp{flex:none;width:7px;height:7px;border-radius:50%;background:var(--ink);margin:15px 14px 0 15px}.bl.textz textarea,.bl.kopfz textarea{padding-left:8px}.bl.kopfz{margin-top:14px}.bl.kopfz textarea{font-size:20px;line-height:26px;font-weight:700}.bl.fertig textarea{text-decoration:line-through;color:var(--leise)}.bl .prios{margin:0 0 6px 4px}.blm{flex:none;width:44px;min-width:44px!important;min-height:36px!important;height:36px;font-size:20px!important}
 .blneu{display:flex;flex-wrap:wrap;gap:8px;max-width:760px;margin-top:14px;padding-bottom:40vh}.blneu button{color:var(--leise);font-weight:600}.arten{display:grid;grid-template-columns:1fr 1fr;gap:8px}.arten [aria-pressed=true]{background:var(--knopf);color:#fff}.blmenu{display:grid;gap:8px;margin:14px 0}.kuerzen{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tneu{width:100%;text-align:left;background:var(--bg);color:var(--leise);font-weight:600}.besch{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.besch>span{color:var(--leise);font-size:15px;font-weight:600;margin-right:4px}.besch .chip{position:relative;cursor:pointer}.besch .chip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;min-height:0}.besch .chip:has(:checked){border-color:var(--p,var(--knopf));background:color-mix(in srgb,var(--p,#9aa7ad) 24%,var(--bg));font-weight:700}.besch .chip:has(:focus-visible){outline:3px solid var(--blau)}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
@@ -315,8 +315,9 @@ const ckHolen = nach => {
 const zielVon = t => /^(neuer )?termin(?! ?heute)/i.test(t) ? 'kalender' : /^((neue )?aufgabe|kommentar)/i.test(t) ? 'todos' : /^(einkauf|neues auf der einkauf)/i.test(t) ? 'einkauf' : /^(essen|neues rezept|rezept)/i.test(t) ? 'rezepte' : /^(liste|projekt)/i.test(t) ? 'listen' : 'heute';
 /* Glocke: die Mitteilungen der letzten zwei Wochen für die Person, der dieses Gerät gehört */
 const neuesDa = () => !!ich && ((D.neues || {})[ich] || 0) > lies('gesehen:' + ich, 0);
+const REAKTION = [['👍', 'findet das gut'], ['❤️', 'liebt das'], ['😂', 'lacht sich kaputt'], ['👎', 'findet das blöd'], ['🤮', 'findet das zum Kotzen']];
 const GLOCKE = () => ich ? `<button class="glocke" data-a="glocke" aria-label="Mitteilungen${neuesDa() ? ', neue vorhanden' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 21h4"/></svg>${neuesDa() ? '<i></i>' : ''}</button>` : '';
-const glockeMalen = (l, seit, fehlt) => { const o = $('#glL'); if (!o) return; o.innerHTML = (l || []).map(n => { const d = new Date(n.i), t = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; return `<button class="mitt" data-a="mitteilung" data-w="${zielVon(n.t)}"><small>${t === plus(heute(), -1) ? 'Gestern' : esc(wann(t))}, ${p2(d.getHours())}:${p2(d.getMinutes())}${n.i > seit ? ' <b>neu</b>' : ''}</small><strong>${esc(n.v || 'Familie')}</strong><span>${esc(n.t)}</span></button>`; }).join('') || `<p class="leise">${fehlt || (l ? 'Noch keine Mitteilungen.' : 'Wird geladen…')}</p>`; };
+const glockeMalen = (l, seit, fehlt) => { const o = $('#glL'); if (!o) return; o.innerHTML = (l || []).map(n => { const d = new Date(n.i), t = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; const da = person(n.v) && n.v !== ich, r = lies('reaktion:' + n.i, ''); return `<div class="mitt"><button data-a="mitteilung" data-w="${zielVon(n.t)}"><small>${t === plus(heute(), -1) ? 'Gestern' : esc(wann(t))}, ${p2(d.getHours())}:${p2(d.getMinutes())}${n.i > seit ? ' <b>neu</b>' : ''}</small><strong>${esc(n.v || 'Familie')}</strong><span>${esc(n.t)}</span></button>${da ? `<div class="reakt" data-i="${n.i}" data-v="${esc(n.v)}" data-t="${esc(n.t.slice(0, 90))}">${REAKTION.map(([e, x]) => `<button data-a="reagiere" data-w="${e}" data-i="${n.i}" aria-pressed="${r === e}" aria-label="${x}">${e}</button>`).join('')}<button class="klein" data-a="antworten" data-i="${n.i}">Antworten</button></div>` : ''}</div>`; }).join('') || `<p class="leise">${fehlt || (l ? 'Noch keine Mitteilungen.' : 'Wird geladen…')}</p>`; };
 /* Mitteilungen auf diesem Gerät */
 const pushKann = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol !== 'file:', PRIVAT = 'familie-privat';
 const pushAktiv = () => pushKann && Notification.permission === 'granted' && !!lies('push', '');
@@ -390,9 +391,25 @@ const pushLeute = () => (D.push || []).filter(n => n !== ich && person(n));
 const bescheidWahl = () => { const l = pushLeute(); return l.length ? `<div class="besch breit" role="group" aria-label="Bescheid geben"><span>Bescheid geben</span>${l.map(n => `<label class="chip" style="${farbe(person(n).farbe)}"><input type="checkbox" name="besch" value="${esc(n)}">${bild(person(n))}${esc(n)}</label>`).join('')}</div>` : ''; };
 const bescheidAn = () => $$('[name=besch]:checked').map(x => x.value);
 const bescheidSenden = (an, text) => { if (an.length && text) tu('bescheid', ich, an, text); };
+const prioSatz = o => Object.keys(o).map(n => `${n}: ${PRIO[o[n]]}`).join(', ');
+/* Was sich an einer Aufgabe im Fenster geändert hat, in Worten */
+const aufgabeUnterschied = a => {
+  const l = [], p = prios(a), q = prios({ prio: prioText() }), wort = n => n ? PRIO[n] : 'keine Prio', t = w('aText');
+  if (t !== a.t) l.push(`hieß vorher „${a.t}"`);
+  D.personen.forEach(({ name: n }) => { if (p[n] !== q[n]) l.push(p[n] ? `Prio für ${n} von „${wort(p[n])}" auf „${wort(q[n])}"` : `Prio für ${n}: ${wort(q[n])}`); });
+  if (w('aWer') !== a.wer) l.push('jetzt für ' + (w('aWer') || 'alle'));
+  if (w('aBis') !== a.bis || (w('aBis') && w('aFrist') !== (a.frist || ''))) l.push(w('aBis') ? (w('aFrist') ? 'am ' : 'bis ') + schoen(w('aBis')) : 'ohne Datum');
+  if (w('aWdh') !== (a.wdh || '')) l.push(w('aWdh') || 'einmalig');
+  if (w('aNotiz') !== (a.notiz || '')) l.push(w('aNotiz') ? 'Notiz: ' + w('aNotiz') : 'Notiz entfernt');
+  return l;
+};
 const BTEXT = {
   termin: () => `${offen.id ? 'Termin geändert' : 'Neuer Termin'}: ${w('tTitel')}, ${schoen(w('tTag'))}${$('#tGanz').checked ? '' : ', ' + w('tVon')}${w('tOrt') ? ', ' + w('tOrt') : ''}`,
-  aufgabe: () => `${offen.neu ? 'Neue Aufgabe' : 'Aufgabe'}: ${w('aText')}${w('aBis') ? (w('aFrist') ? ', am ' : ', bis ') + schoen(w('aBis')) : ''}${w('aWer') ? ', für ' + w('aWer') : ''}${$('#aKom') && w('aKom') ? '. Kommentar: ' + w('aKom') : ''}`,
+  aufgabe: () => {
+    const a = offen, k = $('#aKom') ? w('aKom') : '', t = w('aText'), d = a.neu ? [] : aufgabeUnterschied(a);
+    if (a.neu) return `Neue Aufgabe: ${t}${w('aBis') ? (w('aFrist') ? ', am ' : ', bis ') + schoen(w('aBis')) : ''}${w('aWer') ? ', für ' + w('aWer') : ''}${prioText() ? '. ' + prioSatz(prios({ prio: prioText() })) : ''}`;
+    return k && !d.length ? `Kommentar zu „${t}": ${k}` : `Aufgabe „${t}"${d.length ? ': ' + d.join(', ') : ''}${k ? `. Kommentar: ${k}` : ''}`;
+  },
   platz: () => `Essen am ${schoen(offen.d)}, ${offen.f === 'mittag' ? 'Mittag' : 'Abend'}: ${w('mFrei') || w('mRezept') || 'wieder frei'}${w('mWer') ? ', ' + w('mWer') + ' kocht' : ''}`,
   ckPlan: () => w('ckTag') ? `Essen am ${schoen(w('ckTag'))}, ${w('ckFeld') === 'mittag' ? 'Mittag' : 'Abend'}: ${offen.t}` : `Neues Rezept: ${offen.t}`,
   rezept: () => `${offen.z ? 'Rezept geändert' : 'Neues Rezept'}: ${w('zName')}`,
@@ -631,7 +648,7 @@ function male() {
   const lz = $('.leiste [aria-pressed=true]'); if (lz) lz.parentNode.scrollLeft = lz.offsetLeft - lz.parentNode.offsetLeft - (lz.parentNode.clientWidth - lz.offsetWidth) / 2;
   if (fokus) { const f = document.getElementById(fokus); if (f && f.closest('main')) f.focus({ preventScroll: true }); }
 }
-const startseite = () => { const s = (location.hash.match(/^#s=(\w+)$/) || [])[1]; if (s) { history.replaceState(null, '', location.pathname + location.search); if (SEITEN[s]) { ansicht = s; return; } } ansicht = startS === 'kalender' ? 'kalender' : startS && D && person(startS) ? 'personen' : 'heute'; if (ansicht === 'personen') wem = startS; };
+const startseite = () => { const s = (location.hash.match(/^#s=(\w+)$/) || [])[1]; if (s) { history.replaceState(null, '', location.pathname + location.search); if (s === 'mitteilung') setTimeout(() => { if (D && ich && !$('#dlg').open) AKT.glocke(); }, 300); else if (SEITEN[s]) { ansicht = s; return; } } ansicht = startS === 'kalender' ? 'kalender' : startS && D && person(startS) ? 'personen' : 'heute'; if (ansicht === 'personen') wem = startS; };
 const gehe = a => { ansicht = a; if (a === 'heute') { extra = null; tagK = heute(); } if (a === 'rezepte') ckHolen(12e4); male(); $('#seite').scrollTop = 0; };
 
 /* Dialoge */
@@ -766,7 +783,7 @@ document.addEventListener('focusout', ev => {
   sichern(); const k = b.dataset.k, leerN = !ev.target.value.trim();
   setTimeout(() => { if (document.activeElement && document.activeElement.closest('.bl') || $('#dlg').open || ansicht !== 'listen') return; const x = leerN && block(k); if (x) blockLoeschen(x); if (x || wartet) { rechne(); male(); } }, 400);
 });
-const aufgabeMaske = a => { offen = a; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">${a.neu ? 'Neue Aufgabe' : 'Aufgabe'}</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Fällig<select id="aFrist"><option value="">bis zum Tag</option><option value="am"${a.frist === 'am' ? ' selected' : ''}>genau am Tag</option></select></label><label>Datum<input id="aBis" type="date" value="${a.bis}"></label><label class="breit">Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label>${prioWahl(a)}${a.neu ? '' : `${komTeil(a)}<button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>`}${bescheidWahl()}${fuss(!a.neu && 'aufgabeWeg')}</form>`); if (a.neu) $('#aText').focus(); };
+const aufgabeMaske = a => { offen = a; bschVon = false; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">${a.neu ? 'Neue Aufgabe' : 'Aufgabe'}</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Fällig<select id="aFrist"><option value="">bis zum Tag</option><option value="am"${a.frist === 'am' ? ' selected' : ''}>genau am Tag</option></select></label><label>Datum<input id="aBis" type="date" value="${a.bis}"></label><label class="breit">Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label>${prioWahl(a)}${a.neu ? '' : `${komTeil(a)}<button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>`}${bescheidWahl()}${fuss(!a.neu && 'aufgabeWeg')}</form>`); if (a.neu) $('#aText').focus(); };
 /* Cookidoo: Die Anmeldung läuft einmal über das eigene Skript, das Passwort wird weder hier noch dort gespeichert. */
 const ckId = r => (/^https:\/\/cookidoo\.de\/recipes\/recipe\/de-DE\/(r\d+)/m.exec(r.text || '') || [])[1];
 const ckFehler = e => e.dort || e.zugang ? e.message : 'Cookidoo geht nur online.';
@@ -819,6 +836,12 @@ const AKT = {
     ruf('nachrichtenListe', wer).then(l => { schreib('mitteilungen:' + wer, l); if (l.length) schreib('gesehen:' + wer, l[0].i); glockeMalen(l, seit); const g = $('.glocke i'); if (g) g.remove(); }, () => { if (!alt) glockeMalen(null, seit, 'Die Mitteilungen lassen sich gerade nicht laden.'); });
   },
   mitteilung(e) { $('#dlg').close(); gehe(e.w); },
+  reagiere(e) {
+    const z = document.querySelector(`.reakt[data-i="${+e.i}"]`), r = REAKTION.find(x => x[0] === e.w); if (!z || !r) return;
+    $$('[data-a=reagiere]', z).forEach(b => b.setAttribute('aria-pressed', b.dataset.w === e.w)); schreib('reaktion:' + e.i, e.w);
+    leise('bescheid', ich, [z.dataset.v], `${r[0]} ${ich} ${r[1]}: „${z.dataset.t}${z.dataset.t.length >= 90 ? '…' : ''}"`); melde(`${z.dataset.v} bekommt dein ${r[0]}`);
+  },
+  antworten(e) { const z = document.querySelector(`.reakt[data-i="${+e.i}"]`); if (!z || z.nextElementSibling) return; z.insertAdjacentHTML('afterend', `<form class="zeile antw" data-f="antwort"><input placeholder="Antwort an ${esc(z.dataset.v)}" aria-label="Antwort" autocomplete="off" required maxlength="500"><button class="haupt">Senden</button></form>`); z.nextElementSibling.querySelector('input').focus(); },
   grussProbe() { ruf('grussProbe', ich).then(() => { melde('Der Gruß ist unterwegs.'); abgleich(); }, e => melde(e.dort ? e.message : 'Das geht nur online.')); },
   komDazu() { const t = komSenden(), an = bescheidAn(); if (!t) return $('#aKom').focus(); bescheidSenden(an, `Kommentar zu „${offen.t}": ${t}`); $('#aKom').value = ''; $$('[name=besch]').forEach(x => x.checked = false); $('#komL').innerHTML = komListe(offeneAufgabe()); if (an.length) melde(an.join(' und ') + (an.length > 1 ? ' bekommen' : ' bekommt') + ' Bescheid.'); },
   komWeg(e) { const k = kommentare(offeneAufgabe())[+e.i]; if (!k) return; tu('aufgabeKommentarWeg', offen.z, offen.t, k.x); $('#komL').innerHTML = komListe(offeneAufgabe()); },
@@ -952,6 +975,7 @@ const willkommen = async name => {
 };
 const verbinden = () => dialog(`<form data-f="verbinden" class="maske"><h2 class="breit" style="margin:0">App verbinden</h2><p class="leise breit" style="margin:0">Am einfachsten geht es per QR-Code: Auf einem verbundenen Gerät Einstellungen, „Gerät hinzufügen" öffnen und den Code mit der Kamera dieses Geräts scannen.</p><p class="leise breit" style="margin:0">Oder füge hier einen Einladungslink ein.</p><label class="breit">Einladungslink<input id="vLink" autocomplete="off" autocapitalize="off"></label><p class="leise breit" style="margin:0">Beim allerersten Gerät trägst du stattdessen die beiden Angaben aus Google Apps Script ein.</p><label class="breit">Adresse der Web-App<input id="vApi" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off"></label><label class="breit">Zugangscode<input id="vCode" autocomplete="off" autocapitalize="off"></label><div class="fuss breit"><button type="button" data-a="probe">Vorschau ansehen</button><button class="haupt">Verbinden</button></div></form>`);
 const FORM = {
+  antwort(f) { const z = f.previousElementSibling, t = f.querySelector('input').value.trim(); if (t) { leise('bescheid', ich, [z.dataset.v], `${t}\n(Antwort auf „${z.dataset.t.slice(0, 60)}${z.dataset.t.length > 60 ? '…' : ''}")`); f.remove(); melde(`${z.dataset.v} bekommt deine Antwort.`); } return false; },
   bescheid() { const l = bescheidAn(); if (!l.length) return melde('Bitte jemanden auswählen.'), false; bescheidSenden(l, offen); },
   ckSuche() {
     ckQ = w('ckWas'); ckL = []; $('#ckWas').blur(); $('#ckTreffer').innerHTML = '<p class="leise">Suche läuft …</p>'; const q = ckQ;
@@ -1007,6 +1031,10 @@ const FORM = {
   kalender() { const k = offen, id = k.id || w('kId'); return tu('kalenderDazu', { id, name: w('kName') || id, wer: w('kWer'), farbe: $('[name=kFarbe]:checked').value }); },
   person() { const p = offen, k = w('pKal'); return tu('personSpeichern', p.z || 0, p.z ? p.name : '', { name: w('pName'), farbe: w('pFarbe'), kal: k === 'id' ? w('pId') : k, foto: p.neuFoto() }); }
 };
+/* Wer kommentiert oder eine Prio ändert, will meist, dass die anderen es sehen: vorauswählen, abwählbar */
+let bschVon = false;
+const beschVor = () => { if (!bschVon && $('#dlg form[data-f=aufgabe]') && !offen.neu) $$('#dlg [name=besch]').forEach(x => x.checked = !!w('aKom') || prios(offen) && JSON.stringify(prios({ prio: prioText() })) !== JSON.stringify(prios(offen))); };
+document.addEventListener('input', ev => { if (ev.target.name === 'besch') bschVon = true; else if (ev.target.id === 'aKom' || ev.target.closest('.pwahl')) beschVor(); });
 document.addEventListener('submit', ev => {
   ev.preventDefault();
   const f = ev.target, imDlg = f.closest('dialog');
@@ -1301,10 +1329,11 @@ else if (V && neuDa !== null) willkommen(neuDa);
 else abgleich();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   /* Neue Version: stündlich nachsehen und in einer ruhigen Minute neu laden, damit auch das Wandgerät aktuell bleibt */
-  navigator.serviceWorker.addEventListener('message', e => { const s = e.data && e.data.seite; if (D && SEITEN[s] && !$('#dlg').open) { if ($('#rahmen').open) $('#rahmen').close(); gehe(s); } });
+  navigator.serviceWorker.addEventListener('message', e => { const s = e.data && e.data.seite; if (s === 'mitteilung' && D && ich) { if ($('#rahmen').open) $('#rahmen').close(); if ($('#dlg').open && !$('#glL')) return; if (ansicht !== 'heute' && !$('#dlg').open) gehe('heute'); return AKT.glocke(); } if (D && SEITEN[s] && !$('#dlg').open) { if ($('#rahmen').open) $('#rahmen').close(); gehe(s); } });
   const hatte = !!navigator.serviceWorker.controller; let neuDa = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { neuDa = hatte || neuDa; });
-  navigator.serviceWorker.register('sw.js').then(g => setInterval(() => { if (!document.hidden) g.update().catch(() => {}); }, 36e5), () => {});
+  /* Neue Version geladen: gleich nach dem Öffnen sofort übernehmen, sonst anbieten */
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hatte || neuDa) return; neuDa = true; const los = () => { if (performance.now() > 2e4) { if (!tippt()) melde('Es gibt eine neue Version.', () => location.reload(), 'Jetzt laden'); return; } if (tippt() || beschaeftigt || $('#rahmen').open) return setTimeout(los, 500); location.reload(); }; los(); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(g => { const schau = () => { if (!document.hidden) g.update().catch(() => {}); }; setInterval(schau, 36e5); document.addEventListener('visibilitychange', schau); }, () => {});
   setInterval(() => { if (!neuDa || Date.now() - zuletzt < 6e4 || $('#dlg').open || tippt() || beschaeftigt || zug) return; neuDa = false; try { if ($('#rahmen').open) sessionStorage.setItem('rahmen', '1'); } catch (e) {} location.reload(); }, 15000);
   try { if (sessionStorage.getItem('rahmen')) { sessionStorage.removeItem('rahmen'); fotos.oeffne().then(zeigeRahmen); } } catch (e) {}
 }
