@@ -80,7 +80,7 @@ main.kal{overflow-x:clip}.monat,.wochen,.tagsicht{touch-action:pan-y pinch-zoom}
 .tagkopf{display:flex;align-items:center}.tagkopf .auf{flex:1;background:none;padding:0 4px;text-align:left;font-weight:600;color:var(--leise);display:flex;gap:6px;align-items:baseline}.tagkopf .auf b{font:600 24px Fredoka,sans-serif;color:var(--ink)}.tagkopf .plus{min-width:36px;padding:0;background:none;color:var(--leise);font-size:20px}
 /* Einstellungen */
 .einst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start}.einst>section{border:1px solid var(--linie);border-radius:18px;padding:18px}.einst h2{margin-bottom:6px}.einst .leise{margin:0 0 12px}
-.kz{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--linie);font-weight:600}.kz>span:nth-child(2){flex:1}.kz small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.tz .fwahl{width:64px!important;min-width:64px;height:44px;min-height:44px;padding:4px!important;flex:none!important;background:var(--feld);border-radius:12px;border:1px solid var(--linie)}.fwahl::-webkit-color-swatch-wrapper{padding:0}.fwahl::-webkit-color-swatch{border:0;border-radius:8px}.besch{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.besch>span{color:var(--leise);font-size:15px;font-weight:600;margin-right:4px}.besch .chip{position:relative;cursor:pointer}.besch .chip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;min-height:0}.besch .chip:has(:checked){border-color:var(--p,var(--knopf));background:color-mix(in srgb,var(--p,#9aa7ad) 24%,var(--bg));font-weight:700}.besch .chip:has(:focus-visible){outline:3px solid var(--blau)}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
+.kz{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--linie);font-weight:600}.kz>span:nth-child(2){flex:1}.kz small{display:block;font-weight:400;font-size:14px;color:var(--leise)}.tz .fwahl{width:64px!important;min-width:64px;height:44px;min-height:44px;padding:4px!important;flex:none!important;background:var(--feld);border-radius:12px;border:1px solid var(--linie)}.fwahl::-webkit-color-swatch-wrapper{padding:0}.fwahl::-webkit-color-swatch{border:0;border-radius:8px}.tneu{width:100%;text-align:left;background:var(--bg);color:var(--leise);font-weight:600}.besch{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.besch>span{color:var(--leise);font-size:15px;font-weight:600;margin-right:4px}.besch .chip{position:relative;cursor:pointer}.besch .chip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;min-height:0}.besch .chip:has(:checked){border-color:var(--p,var(--knopf));background:color-mix(in srgb,var(--p,#9aa7ad) 24%,var(--bg));font-weight:700}.besch .chip:has(:focus-visible){outline:3px solid var(--blau)}.punkt{width:16px;height:16px;border-radius:50%;background:var(--p,#9aa7ad);flex:none;margin:0 5px}
 .abgl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sanft);border-radius:14px;padding:10px 12px;margin-bottom:10px}.abgl span{flex:1 1 150px;font-weight:600}.abgl button{background:var(--bg)}
 .nurschmal{display:none!important}@media(min-width:701px){.nurhandy{display:none}}
 @media(display-mode:standalone) and (max-width:700px){main>.kopf:first-child{margin-top:14px}}
@@ -93,7 +93,7 @@ aside .zuletzt{margin-top:auto}
 .karte small{display:block;color:var(--leise);font-size:14px;font-weight:400}.karte small.spaet{color:var(--rot);font-weight:700}
 .karte.tk{display:flex;align-items:center;padding:3px 10px 3px 0}.tk>button:last-child{flex:1;min-width:0;background:none;text-align:left;padding:7px 0;font-weight:600;overflow-wrap:anywhere}.tk .haken i{width:26px;height:26px;border-radius:50%}.tk.ok>button:last-child{text-decoration:line-through;color:inherit}
 .karte.ok{text-decoration:line-through;color:var(--leise)}
-.spalte form{margin-top:auto}
+.spalte .tneu{margin-top:auto;flex:none}
 [data-zieh]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
 .zieht{opacity:.3}.ziel{outline:3px solid var(--blau);outline-offset:-3px}
 #geist{position:fixed;z-index:50;pointer-events:none;transform:rotate(2deg);box-shadow:0 10px 26px #0005;margin:0}
@@ -372,12 +372,11 @@ const bescheidAn = () => $$('[name=besch]:checked').map(x => x.value);
 const bescheidSenden = (an, text) => { if (an.length && text) tu('bescheid', ich, an, text); };
 const BTEXT = {
   termin: () => `${offen.id ? 'Termin geändert' : 'Neuer Termin'}: ${w('tTitel')}, ${schoen(w('tTag'))}${$('#tGanz').checked ? '' : ', ' + w('tVon')}${w('tOrt') ? ', ' + w('tOrt') : ''}`,
-  aufgabe: () => `Aufgabe: ${w('aText')}${w('aBis') ? ', bis ' + schoen(w('aBis')) : ''}${w('aWer') ? ', für ' + w('aWer') : ''}`,
+  aufgabe: () => `${offen.neu ? 'Neue Aufgabe' : 'Aufgabe'}: ${w('aText')}${w('aBis') ? ', bis ' + schoen(w('aBis')) : ''}${w('aWer') ? ', für ' + w('aWer') : ''}`,
   platz: () => `Essen am ${schoen(offen.d)}, ${offen.f === 'mittag' ? 'Mittag' : 'Abend'}: ${w('mFrei') || w('mRezept') || 'wieder frei'}${w('mWer') ? ', ' + w('mWer') + ' kocht' : ''}`,
   ckPlan: () => w('ckTag') ? `Essen am ${schoen(w('ckTag'))}, ${w('ckFeld') === 'mittag' ? 'Mittag' : 'Abend'}: ${offen.t}` : `Neues Rezept: ${offen.t}`,
   rezept: () => `${offen.z ? 'Rezept geändert' : 'Neues Rezept'}: ${w('zName')}`,
   zettel: () => `Neues auf der Einkaufsliste „${w('zListe')}"`,
-  aufgabeNeu: f => `Neue Aufgabe: ${f.elements[0].value.trim()}${f.dataset.w ? ', für ' + f.dataset.w : ''}`,
   einkaufNeu: () => `Einkauf: ${w('sArtikel')}${liste === 'Einkaufszettel' ? '' : ' (' + liste + ')'}`,
   liEintrag: () => `Liste ${offL}: ${w('liText')}`
 };
@@ -507,7 +506,7 @@ const SEITEN = {
   },
   todos() {
     const andere = [...new Set(D.aufgaben.map(a => a.wer).filter(w => w && !person(w)))];
-    const spalte = (titel, ziel, l, p) => `<section class="spalte" style="${p ? farbe(p.farbe) : ''}" data-ziel="${esc(ziel)}"><h2>${p ? bild(p) : ''}${esc(titel)}<span>${l.length || ''}</span></h2>${l.map(karte).join('')}${ziel !== 'fertig:' ? `<form data-f="aufgabeNeu" data-w="${esc(ziel.slice(4))}"><input id="neu${esc(ziel)}" placeholder="Neue Aufgabe" aria-label="Neue Aufgabe für ${esc(titel)}" autocomplete="off" required></form>` : l.length ? '<button class="klein" data-a="fertigWeg">Erledigte löschen</button>' : ''}</section>`;
+    const spalte = (titel, ziel, l, p) => `<section class="spalte" style="${p ? farbe(p.farbe) : ''}" data-ziel="${esc(ziel)}"><h2>${p ? bild(p) : ''}${esc(titel)}<span>${l.length || ''}</span></h2>${l.map(karte).join('')}${ziel !== 'fertig:' ? `<button class="tneu" data-a="aufgabeNeu" data-w="${esc(ziel.slice(4))}" aria-label="Neue Aufgabe für ${esc(titel)}">Neue Aufgabe</button>` : l.length ? '<button class="klein" data-a="fertigWeg">Erledigte löschen</button>' : ''}</section>`;
     const auf = w => nachDatum(D.aufgaben.filter(a => !a.ok && a.wer === w));
     const wahl = `<span class="wahl"><button data-a="todoA" data-w="liste" aria-pressed="${todoA === 'liste'}">Personen</button><button data-a="todoA" data-w="board" aria-pressed="${todoA === 'board'}">Board</button></span>`;
     if (todoA === 'board') return `<div class="kopf"><h1>Aufgaben</h1>${wahl}</div><div class="board">${spalte('Allgemein', 'wer:', auf(''))}${D.personen.map(p => spalte(p.name, 'wer:' + p.name, auf(p.name), p)).join('')}${andere.map(w => spalte(w, 'wer:' + w, auf(w))).join('')}${spalte('Erledigt', 'fertig:', D.aufgaben.filter(a => a.ok))}</div>`;
@@ -515,7 +514,7 @@ const SEITEN = {
     const zeile = a => { const i = D.aufgaben.indexOf(a), t = [faellig(a), a.wdh, a.notiz].filter(Boolean).join(' · '); return `<div class="aufg ${a.ok ? 'ok' : ''}" data-zieh="aufgabe:${i}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${t ? `<small class="${a.bis && a.bis < h && !a.ok ? 'spaet' : ''}">${esc(t)}</small>` : ''}</button></div>`; };
     const gruppe = (titel, l) => l.length ? `<p class="gruppe">${titel}</p>${l.map(zeile).join('')}` : '';
     return `<div class="kopf"><h1>Aufgaben</h1>${wahl}</div><div style="${p ? farbe(p.farbe) : ''}"><div class="person">${p ? bild(p, 'gross') : ALLE('gross')}<h1>${p ? esc(n) : 'Allgemein'}<span>${ok.length} von ${L.length} erledigt</span></h1><span class="balken"><i style="width:${L.length ? ok.length / L.length * 100 : 0}%"></i></span></div>
-      <form data-f="aufgabeNeu" data-w="${esc(n)}"><div class="zeile"><input id="neuAufgabe" placeholder="Neue Aufgabe${p ? ' für ' + esc(n) : ''}" aria-label="Neue Aufgabe" autocomplete="off" required><button class="haupt">Dazu</button></div></form>
+      <button class="haupt" data-a="aufgabeNeu" data-w="${esc(n)}" style="width:100%">Neue Aufgabe${p ? ' für ' + esc(n) : ''}</button>
       ${gruppe('Überfällig', offen.filter(a => a.bis && a.bis < h))}${gruppe('Heute', offen.filter(a => a.bis === h))}${gruppe('Demnächst', offen.filter(a => a.bis > h))}${gruppe('Beliebiger Tag', offen.filter(a => !a.bis))}${offen.length ? '' : `<p class="leise" style="padding:18px 0">${L.length ? 'Alles erledigt.' : 'Noch keine Aufgaben.'}</p>`}${gruppe('Erledigt', ok)}<br></div>
       <div class="wechsel">${[null, ...D.personen].map(x => { const w = x ? x.name : '', z = auf(w).length; return `<button style="${x ? farbe(x.farbe) : ''}" data-a="todoP" data-w="${esc(w)}" data-ziel="wer:${esc(w)}" aria-pressed="${w === n}">${x ? bild(x) : ALLE()}${x ? esc(w) : 'Allgemein'}${z ? `<em>${z}</em>` : ''}</button>`; }).join('')}</div>`;
   },
@@ -661,7 +660,7 @@ const terminMaske = t => {
   $('#tGanz').onchange = () => art(false); art(true);
   if (!t.id && innerWidth > 700) $('#tTitel').focus(); else document.activeElement.blur();
 };
-const aufgabeMaske = a => { offen = a; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">Aufgabe</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Bis<input id="aBis" type="date" value="${a.bis}"></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label><button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>${bescheidWahl()}${fuss('aufgabeWeg')}</form>`); };
+const aufgabeMaske = a => { offen = a; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">${a.neu ? 'Neue Aufgabe' : 'Aufgabe'}</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Bis<input id="aBis" type="date" value="${a.bis}"></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label>${a.neu ? '' : `<button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>`}${bescheidWahl()}${fuss(!a.neu && 'aufgabeWeg')}</form>`); if (a.neu) $('#aText').focus(); };
 /* Cookidoo: Die Anmeldung läuft einmal über das eigene Skript, das Passwort wird weder hier noch dort gespeichert. */
 const ckId = r => (/^https:\/\/cookidoo\.de\/recipes\/recipe\/de-DE\/(r\d+)/m.exec(r.text || '') || [])[1];
 const ckFehler = e => e.dort || e.zugang ? e.message : 'Cookidoo geht nur online.';
@@ -707,6 +706,7 @@ const AKT = {
   serieWeg(e) { const t = offen; $('#dlg').close(); tu(e.w === 'alle' ? 'serieWeg' : 'terminWeg', t.kal, t.id, t.d); },
   terminWeg() { const t = offen; if (t.serie) return dialog(`<h2 style="margin:0 0 6px">„${esc(t.t)}" löschen?</h2><p class="leise" style="margin:0 0 14px">Die ganze Serie zu löschen entfernt auch die vergangenen Termine.</p><div style="display:grid;gap:10px"><button data-a="serieWeg" data-w="einer">Nur ${schoen(t.d)}</button><button class="weg" data-a="serieWeg" data-w="alle">Ganze Serie</button><button data-a="zu">Abbrechen</button></div>`); frage(`„${t.t}" am ${schoen(t.d)} löschen?`, () => tu('terminWeg', t.kal, t.id, t.d)); },
   todoA(e) { todoA = e.w; male(); }, todoP(e) { todoP = e.w; male(); $('#seite').scrollTop = 0; }, abhaken(e) { const a = D.aufgaben[+e.i]; fertig(a, !a.ok); },
+  aufgabeNeu(e) { aufgabeMaske({ neu: true, t: '', wer: e.w || '', bis: '', wdh: '', notiz: '' }); },
   aufgabe(e) { aufgabeMaske(D.aufgaben[+e.i]); }, aufgabeWeg() { const a = offen; frage(`„${a.t}" löschen?`, () => tu('aufgabeWeg', a.z, a.t)); },
   erledigt() { const a = offen; $('#dlg').close(); fertig(a, !a.ok); },
   fertigWeg() { const l = D.aufgaben.filter(a => a.ok); frage(`${l.length} erledigte Aufgaben löschen?`, () => l.forEach(a => tu('aufgabeWeg', a.z, a.t))); },
@@ -860,8 +860,7 @@ const FORM = {
     }
     return t.id ? tu('terminAendern', t.kal, t.id, t.d, a) : tu('terminNeu', { ...a, lid: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) });
   },
-  aufgabe() { const a = offen; return tu('aufgabeAendern', a.z, a.t, { t: w('aText'), wer: w('aWer'), bis: w('aBis'), wdh: w('aWdh'), notiz: w('aNotiz'), ok: a.ok }); },
-  aufgabeNeu(f) { return tu('aufgabeNeu', { t: f.elements[0].value.trim(), wer: f.dataset.w, bis: '', wdh: '', notiz: '' }); },
+  aufgabe() { const a = offen; const x = { t: w('aText'), wer: w('aWer'), bis: w('aBis'), wdh: w('aWdh'), notiz: w('aNotiz') }; return a.neu ? tu('aufgabeNeu', x) : tu('aufgabeAendern', a.z, a.t, { ...x, ok: a.ok }); },
   einkaufNeu: () => tu('einkaufNeu', artikel(w('sArtikel')).map(a => ({ ...a, liste }))),
   listeNeu() { liste = w('lName').slice(0, 40); male(); melde('Trag den ersten Artikel ein, dann bleibt die Liste bestehen.'); },
   liNeu() { offL = w('liName').slice(0, 60); male(); }, liEintrag: () => tu('listeEintrag', offL, [w('liText')]),
