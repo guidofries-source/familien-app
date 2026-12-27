@@ -87,6 +87,7 @@ aside .zuletzt{margin-top:auto}
 .spalte h2{display:flex;align-items:center;gap:8px;margin:0 0 2px}.spalte h2 span:last-child{margin-left:auto;color:var(--leise);font-size:16px}
 .karte{background:var(--bg);border-radius:12px;padding:10px 12px;border:1px solid var(--linie);text-align:left;width:100%;font-weight:600;min-height:52px;overflow-wrap:anywhere}
 .karte small{display:block;color:var(--leise);font-size:14px;font-weight:400}.karte small.spaet{color:var(--rot);font-weight:700}
+.karte.tk{display:flex;align-items:center;padding:3px 10px 3px 0}.tk>button:last-child{flex:1;min-width:0;background:none;text-align:left;padding:7px 0;font-weight:600;overflow-wrap:anywhere}.tk .haken i{width:26px;height:26px;border-radius:50%}.tk.ok>button:last-child{text-decoration:line-through;color:inherit}
 .karte.ok{text-decoration:line-through;color:var(--leise)}
 .spalte form{margin-top:auto}
 [data-zieh]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
@@ -120,6 +121,7 @@ li small,.leise{color:var(--leise);font-size:14px}li small{display:block}.fertig
 /* Personen */
 .zuwahl{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--leise);font-size:15px;font-weight:600}.zuwahl select{width:auto;min-width:130px}
 .mitx{position:relative;display:grid}.mitx>.x{position:absolute;right:0;top:0;bottom:0;width:42px;min-height:44px;padding:0;background:none;color:var(--leise);font-size:22px;line-height:1;font-weight:400}.mitx>.x:active{color:var(--ink)}.mitx>.platz.voll{padding-right:40px}.mitx>.karte{padding-right:46px;width:100%;margin:0}
+.cks{display:grid;gap:8px;margin:12px 0;max-height:52vh;overflow-y:auto}.cks button{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left;padding:6px;background:var(--feld);min-height:76px}.cks i{width:64px;height:64px;border-radius:9px;background:var(--linie) center/cover}.cks small{display:block;font-weight:400;font-size:14px;color:var(--leise)}
 .platz.voll{display:flex;align-items:center;gap:6px;justify-content:space-between}
 .bereich{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start;margin-bottom:22px}
 .kopf.ichkopf{margin-bottom:16px}.kopf.ichkopf h1{flex:1 1 0}
@@ -169,7 +171,7 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding
 .maske{display:grid;gap:12px;grid-template-columns:1fr 1fr}.maske .breit{grid-column:1/-1}.maske label,legend{font-size:14px;color:var(--leise)}fieldset{border:0;padding:0;margin:0}
 .wahlchip{display:inline-flex!important;align-items:center;gap:6px;margin:4px 8px 0 0;min-height:40px;border:2px solid var(--p);border-radius:99px;padding:0 12px;color:var(--ink)!important;font-weight:600}.wahlchip input{width:18px;min-height:18px;accent-color:var(--p)}
 .fuss{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.fuss .weg{margin-right:auto}
-#meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;width:max-content;max-width:min(92vw,460px);z-index:60}dialog #meldung{position:sticky;left:auto;bottom:0;transform:none;margin:14px auto 0;max-width:100%}#meldung:empty,#stand:empty{display:none}
+#meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;width:max-content;max-width:min(92vw,460px);z-index:60}dialog #meldung{position:sticky;left:auto;bottom:0;transform:none;margin:14px auto 0;max-width:100%}#meldung button{background:none;color:inherit;text-decoration:underline;min-height:44px;padding:0 0 0 16px;margin:-12px 0}#meldung:empty,#stand:empty{display:none}
 #stand{padding:8px 22px;font-size:14px;font-weight:600;background:var(--feld)}
 .hinweis{background:var(--feld);border-radius:14px;padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.hinweis span{flex:1 1 240px}
 @media(max-width:1100px) and (min-width:701px){body{grid-template-columns:92px minmax(0,1fr)}aside{padding:14px 6px}aside .uhrzeit{padding:0 0 8px;text-align:center;font-size:13px}aside .uhrzeit .zahl{font-size:24px}#wetter .wstd,#wetter small{display:none}#wetter .wj{flex-direction:column;gap:0;font-size:15px}nav button{flex-direction:column;gap:2px;font-size:13px;padding:6px 0;min-height:58px;justify-content:center}}
@@ -251,7 +253,8 @@ const ausLink = () => { const m = location.hash.match(/^#v=([\w-]+)$/); if (!m) 
 const alsLink = v => '#v=' + btoa(JSON.stringify({ api: v.api, code: v.code })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const einladung = (location.hash.match(/^#e=([\w-]{20,})\.(\w{32})$/) || []).slice(1);
 const gueltig = x => x && /^https:\/\/script\.google\.com\/[\w\/.-]+\/exec$/.test(x.api) && /^\w{31,}$/.test(x.code);
-ich = lies('ich', ''); kal = lies('kal', 'monat'); let V = ausLink() || lies('verbindung', null), S = lies('stand', null), Q = lies('offen', []), Z = lies('zeit', 0), online = true, beschaeftigt = false, wartet = false;
+ich = lies('ich', ''); kal = lies('kal', 'monat'); const altV = lies('verbindung', null), neuV = ausLink(), fremdV = altV && neuV && altV.api !== neuV.api ? neuV : null; if (fremdV) history.replaceState(null, '', location.pathname);
+let V = fremdV ? altV : neuV || altV, S = lies('stand', null), Q = lies('offen', []), Z = lies('zeit', 0), online = true, beschaeftigt = false, wartet = false;
 let probe = location.protocol === 'file:' && !V;
 if (V) schreib('verbindung', V);
 
@@ -265,7 +268,7 @@ const post = async daten => {
   } finally { clearTimeout(t); }
 };
 /* Fragen, die nur online gehen */
-const ruf = async (name, ...a) => probe ? (name === 'kalenderAlle' ? [{ id: 'g', name: 'Geburtstage' }, { id: 'a@example.com', name: 'Privat' }, { id: 'k', name: 'Kita', fremd: true }] : name === 'kalenderAuswahl' ? [{ id: 'a@example.com', name: 'Privat' }] : name === 'zugangListe' ? [{ name: 'Tom', kennung: 'beispiel' }] : name === 'einladungNeu' ? { t: 'beispiel'.repeat(4) } : name === 'einladungStatus' ? 'offen' : Promise.reject(new Error('In der Vorschau nicht möglich.'))) : (await post({ frage: name, args: a })).antwort;
+const ruf = async (name, ...a) => probe ? (name === 'kalenderAlle' ? [{ id: 'g', name: 'Geburtstage' }, { id: 'a@example.com', name: 'Privat' }, { id: 'k', name: 'Kita', fremd: true }] : name === 'kalenderAuswahl' ? [{ id: 'a@example.com', name: 'Privat' }] : name === 'zugangListe' ? [{ name: 'Tom', kennung: 'beispiel' }] : name === 'einladungNeu' ? { t: 'beispiel'.repeat(4) } : name === 'einladungStatus' ? 'offen' : name === 'cookidooSuche' ? [{ id: 'r1', t: 'Gemüselasagne', min: 75, note: 4.6, bild: '' }, { id: 'r2', t: 'Kürbissuppe', min: 35, note: 4.8, bild: '' }] : name === 'cookidooRezept' ? { t: a[0] === 'r1' ? 'Gemüselasagne' : 'Kürbissuppe', portionen: '4', zutaten: '500 g Gemüse\n1 Zwiebel', text: 'https://cookidoo.de/recipes/recipe/de-DE/' + a[0] } : name === 'cookidooVerbinden' ? { an: true } : name === 'cookidooTrennen' ? { an: false } : Promise.reject(new Error('In der Vorschau nicht möglich.'))) : (await post({ frage: name, args: a })).antwort;
 
 const rechne = () => {
   wartet = false; extra = null;
@@ -283,6 +286,12 @@ const tu = (name, ...a) => {
   rechne(); male(); abgleich();
   return Promise.resolve(true);
 };
+/* Wochenplan aus Cookidoo holen: alle 15 Minuten, beim Öffnen der Rezepte früher */
+let ckZeit = 0;
+const ckHolen = nach => {
+  if (probe || !online || !D || !D.cookidoo || Q.length || Date.now() - ckZeit < nach) return; ckZeit = Date.now();
+  ruf('cookidooAbgleich').then(x => { if (x.neu) abgleich(); }, e => { if (/abgelaufen/.test(e.message)) { melde(e.message); abgleich(); } });
+};
 async function abgleich() {
   if (probe || !V || beschaeftigt) return;
   beschaeftigt = true; const ops = Q.slice(0, 40); let weiter = false;
@@ -298,13 +307,13 @@ async function abgleich() {
     if (e.zugang) { melde(e.message); verbinden(); } else if (e.dort) melde(e.message);
   }
   beschaeftigt = false; status();
-  if (weiter) abgleich();
+  if (weiter) abgleich(); else ckHolen(9e5);
 }
 const status = () => {
   const n = Q.length, zeit = Z ? new Date(Z).toLocaleString('de-DE', heute() === iso(new Date(Z)) ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   $('#stand').textContent = probe ? 'Vorschau mit Beispieldaten. Änderungen werden hier nicht gespeichert.' : !D ? (online ? 'Wird geladen …' : 'Für den ersten Start braucht die App Internet.') : !online ? `Offline, Stand von ${zeit}.${n ? ` ${n} ${n === 1 ? 'Änderung wartet' : 'Änderungen warten'} auf den Abgleich.` : ''}` : '';
 };
-let mt; const melde = t => { ($('#dlg').open ? $('#dlg') : document.body).append($('#meldung')); $('#meldung').textContent = t; clearTimeout(mt); mt = setTimeout(() => $('#meldung').textContent = '', 4500); };
+let mt, zurueck = null; const melde = (t, fn) => { zurueck = fn || null; ($('#dlg').open ? $('#dlg') : document.body).append($('#meldung')); $('#meldung').textContent = t; if (fn) $('#meldung').insertAdjacentHTML('beforeend', '<button data-a="zurueck">Rückgängig</button>'); clearTimeout(mt); mt = setTimeout(() => $('#meldung').textContent = '', fn ? 7000 : 4500); };
 
 /* Bausteine */
 const person = n => D.personen.find(p => p.name === n);
@@ -327,7 +336,7 @@ const amTag = (d, w = passt) => alleT().filter(t => t.d <= d && t.dbis >= d && w
 const terminInfo = t => [t.ganz ? '' : t.von + (t.bis ? '-' + t.bis : ''), t.ort, t.erinnern >= 0 ? 'mit Erinnerung' : ''].filter(Boolean).join(' · ');
 const evKnopf = t => { const i = alleT().indexOf(t); if (t.fest) return `<div class="ev fest">${esc(t.t)}</div>`; return `<button class="ev" lang="de" style="${stil(t)}" data-a="termin" data-i="${i}"${t.fremd ? '' : ` data-zieh="termin:${i}"`}><span>${terminInfo(t) ? `<small>${esc(terminInfo(t))}</small>` : ''}${esc(t.t)}</span>${bilder(t.wer)}</button>`; };
 const faellig = a => a.bis ? (a.bis < heute() && !a.ok ? diff(a.bis, heute()) + (diff(a.bis, heute()) === 1 ? ' Tag' : ' Tage') + ' überfällig' : 'bis ' + wann(a.bis).replace(/^[HM](?=eute|orgen)/, x => x.toLowerCase())) : '';
-const karte = a => { const i = D.aufgaben.indexOf(a); return `<button class="karte ${a.ok ? 'ok' : ''}" data-a="aufgabe" data-i="${i}" data-zieh="aufgabe:${i}">${esc(a.t)}${a.bis || a.wdh || a.notiz ? `<small class="${a.bis && a.bis < heute() && !a.ok ? 'spaet' : ''}">${esc([faellig(a), a.wdh, a.notiz].filter(Boolean).join(' · '))}</small>` : ''}</button>`; };
+const karte = a => { const i = D.aufgaben.indexOf(a); return `<div class="karte tk ${a.ok ? 'ok' : ''}" data-zieh="aufgabe:${i}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${a.bis || a.wdh || a.notiz ? `<small class="${a.bis && a.bis < heute() && !a.ok ? 'spaet' : ''}">${esc([faellig(a), a.wdh, a.notiz].filter(Boolean).join(' · '))}</small>` : ''}</button></div>`; };
 const nachDatum = l => l.slice().sort((a, b) => (a.bis || '9') < (b.bis || '9') ? -1 : 1);
 const essenAm = d => D.essen.find(e => e.d === d);
 const listen = () => [...new Set(['Einkaufszettel', ...D.einkauf.map(a => a.liste), liste])];
@@ -431,8 +440,8 @@ const SEITEN = {
     const W = Array.from({ length: 7 }, (_, i) => plus(montag(heute()), essW * 7 + i)).map(d => essenAm(d) || { d, mittag: '', abend: '' });
     const platz = (e, f) => { const t = e[f], w = e.d + '|' + f; return `<div class="mitx"><button class="platz ${t ? 'voll' : 'leer'}" data-a="platz" data-w="${w}" data-ziel="platz:${w}"${t ? ` data-zieh="platz:${w}"` : ''}>${t ? esc(t) : 'frei'}${t && person(D.zu['essen:' + w]) ? bild(person(D.zu['essen:' + w])) : ''}</button>${t ? `<button class="x" data-a="platzWeg" data-w="${w}" aria-label="${esc(t)} von diesem Tag entfernen">×</button>` : ''}</div>`; };
     return `<div class="kopf"><h1>Was kochen wir?</h1><span class="wahl"><button data-a="essW" data-i="0" aria-pressed="${!essW}">Diese Woche</button><button data-a="essW" data-i="1" aria-pressed="${!!essW}">Nächste</button></span><button class="haupt" data-a="zettel">Einkaufsliste erstellen</button></div>
-    <div class="zwei"><section class="plan"><span></span><span class="k">Mittag</span><span class="k">Abend</span>${W.map(e => `<b>${schoen(e.d, { weekday: 'short' })} ${tag(e.d).getDate()}.${e.d === heute() ? '<br><span class="leise">heute</span>' : ''}</b>${platz(e, 'mittag')}${platz(e, 'abend')}`).join('')}</section>
-    <section><div class="kopf" style="margin:0 0 10px"><h2 style="margin:0 auto 0 0">Rezepte</h2><button data-a="rezept" data-i="-1">Neues Rezept</button></div><p class="leise">Auf einen Tag ziehen oder dort antippen.</p><div class="rezepte">${D.rezepte.map((r, i) => `<div class="mitx"><button class="karte" data-a="rezept" data-i="${i}" data-zieh="rezept:${i}">${esc(r.t)}<small>${artikel(r.zutaten).length} Zutaten${r.portionen ? ', ' + esc(r.portionen) + ' Portionen' : ''}</small></button><button class="x" data-a="rezeptX" data-i="${i}" aria-label="Rezept ${esc(r.t)} löschen">×</button></div>`).join('') || leer('Noch keine Rezepte.')}</div></section></div>`;
+    <div class="zwei"><section class="plan"><span></span><span class="k">Mittag</span><span class="k">Abend</span>${W.map(e => `<b>${schoen(e.d, { weekday: 'short' })} ${tag(e.d).getDate()}.${e.d === heute() ? '<br><span class="leise">heute</span>' : ''}</b>${platz(e, 'mittag')}${platz(e, 'abend')}${D.ckMehr && D.ckMehr[e.d] ? `<p class="leise" style="grid-column:2/-1;margin:-2px 0 6px;font-size:14px">Auch in Cookidoo geplant: ${esc(D.ckMehr[e.d].join(', '))}</p>` : ''}`).join('')}</section>
+    <section><div class="kopf" style="margin:0 0 10px"><h2 style="margin:0 auto 0 0">Rezepte</h2><button data-a="ck">Aus Cookidoo</button><button data-a="rezept" data-i="-1">Neues Rezept</button></div><p class="leise">Auf einen Tag ziehen oder dort antippen.</p><div class="rezepte">${D.rezepte.map((r, i) => `<div class="mitx"><button class="karte" data-a="rezept" data-i="${i}" data-zieh="rezept:${i}">${esc(r.t)}<small>${artikel(r.zutaten).length} Zutaten${r.portionen ? ', ' + esc(r.portionen) + ' Portionen' : ''}${ckId(r) ? ', Cookidoo' : ''}</small></button><button class="x" data-a="rezeptX" data-i="${i}" aria-label="Rezept ${esc(r.t)} löschen">×</button></div>`).join('') || leer('Noch keine Rezepte.')}</div></section></div>`;
   },
   listen() {
     const g = {}; D.listen.forEach(x => (g[x.liste] = g[x.liste] || []).push(x)); if (offL && !g[offL]) g[offL] = [];
@@ -498,7 +507,7 @@ function male() {
   const lz = $('.leiste [aria-pressed=true]'); if (lz) lz.parentNode.scrollLeft = lz.offsetLeft - lz.parentNode.offsetLeft - (lz.parentNode.clientWidth - lz.offsetWidth) / 2;
   if (fokus) { const f = document.getElementById(fokus); if (f && f.closest('main')) f.focus({ preventScroll: true }); }
 }
-const gehe = a => { ansicht = a; male(); $('#seite').scrollTop = 0; };
+const gehe = a => { ansicht = a; if (a === 'rezepte') ckHolen(12e4); male(); $('#seite').scrollTop = 0; };
 
 /* Dialoge */
 let ja = null, offen = null;
@@ -560,7 +569,17 @@ const terminMaske = t => {
   if (!t.id && innerWidth > 700) $('#tTitel').focus(); else document.activeElement.blur();
 };
 const aufgabeMaske = a => { offen = a; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">Aufgabe</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Bis<input id="aBis" type="date" value="${a.bis}"></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label><button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>${fuss('aufgabeWeg')}</form>`); };
-const rezeptMaske = r => { offen = r; dialog(`<form data-f="rezept" class="maske"><h2 class="breit" style="margin:0">${r.z ? 'Rezept' : 'Neues Rezept'}</h2><label class="breit">Name<input id="zName" value="${esc(r.t)}" required autocomplete="off"></label><label class="breit">Zutaten, eine pro Zeile<textarea id="zZutaten" placeholder="150 g Bulgur&#10;1 Dose Mais&#10;Petersilie">${esc(r.zutaten)}</textarea></label><label class="breit">Zubereitung<textarea id="zText">${esc(r.text)}</textarea></label><label>Portionen<input id="zPort" value="${esc(r.portionen)}" autocomplete="off"></label>${fuss(r.z && 'rezeptWeg')}</form>`); };
+/* Cookidoo: Die Anmeldung läuft einmal über das eigene Skript, das Passwort wird weder hier noch dort gespeichert. */
+const ckId = r => (/^https:\/\/cookidoo\.de\/recipes\/recipe\/de-DE\/(r\d+)/m.exec(r.text || '') || [])[1];
+const ckFehler = e => e.dort || e.zugang ? e.message : 'Cookidoo geht nur online.';
+const ckMin = m => m < 60 ? m + ' Min.' : Math.floor(m / 60) + ' Std.' + (m % 60 ? ' ' + m % 60 + ' Min.' : '');
+let ckL = [], ckQ = '';
+const ckDialog = () => {
+  dialog(`<h2>Rezepte aus Cookidoo</h2><form data-f="ckSuche"><div class="zeile"><input id="ckWas" type="search" enterkeyhint="search" value="${esc(ckQ)}" placeholder="Lasagne, Kürbissuppe, Brot" aria-label="In Cookidoo suchen" autocomplete="off" required><button class="haupt">Suchen</button></div></form><div class="cks" id="ckTreffer">${ckTreffer()}</div>
+    <div class="fuss" style="align-items:center"><span class="leise" style="margin:0 auto 0 0;flex:1 1 200px">${D.cookidoo ? 'Mit Cookidoo verbunden. Der Wochenplan gleicht sich in beide Richtungen ab.' : 'Noch nicht verbunden. Geplantes steht nur in dieser App.'}</span>${D.cookidoo ? '<button data-a="ckTrennen">Trennen</button>' : '<button data-a="ckLogin">Cookidoo verbinden</button>'}<button data-a="zu">Schließen</button></div>`);
+};
+const ckTreffer = () => ckL.map((x, i) => `<button data-a="ckWahl" data-i="${i}"><i${/^https:\/\/assets\.tmecosys\.com\/[\w\/.,:%-]+$/.test(x.bild) ? ` style="background-image:url(${x.bild})"` : ''}></i><span>${esc(x.t)}<small>${[x.min ? ckMin(x.min) : '', x.note ? x.note.toFixed(1).replace('.', ',') + ' von 5' : ''].filter(Boolean).join(', ')}</small></span></button>`).join('');
+const rezeptMaske = r => { offen = r; dialog(`<form data-f="rezept" class="maske"><h2 class="breit" style="margin:0">${r.z ? 'Rezept' : 'Neues Rezept'}</h2><label class="breit">Name<input id="zName" value="${esc(r.t)}" required autocomplete="off"></label><label class="breit">Zutaten, eine pro Zeile<textarea id="zZutaten" placeholder="150 g Bulgur&#10;1 Dose Mais&#10;Petersilie">${esc(r.zutaten)}</textarea></label><label class="breit">Zubereitung<textarea id="zText">${esc(r.text)}</textarea></label><label>Portionen<input id="zPort" value="${esc(r.portionen)}" autocomplete="off"></label>${ckId(r) ? `<a class="breit" style="font-weight:700;color:var(--knopf);padding:10px 0" href="https://cookidoo.de/recipes/recipe/de-DE/${ckId(r)}" target="_blank" rel="noopener noreferrer">In Cookidoo öffnen</a>` : ''}${fuss(r.z && 'rezeptWeg')}</form>`); };
 const personMaske = p => {
   offen = p; const zeig = l => { const k = [...l]; if (p.kal && !k.some(x => x.id === p.kal)) k.unshift({ id: p.kal, name: 'Zugeordneter Kalender' }); $('#pKal').innerHTML = `<option value="">kein eigener, nur Familienkalender</option><option value="neu">neuen Google Kalender anlegen</option>` + k.map(x => `<option value="${esc(x.id)}"${x.id === p.kal ? ' selected' : ''}>${esc(x.name)}</option>`).join('') + '<option value="id">freigegebenen Kalender per ID eintragen</option>'; };
   dialog(`<form data-f="person" class="maske"><h2 class="breit" style="margin:0">${p.z ? esc(p.name) : 'Neue Person'}</h2><label>Name<input id="pName" value="${esc(p.name)}" required autocomplete="off"></label><label>Farbe<br><input id="pFarbe" type="color" value="${esc(p.farbe)}"></label><label class="breit">Foto<input id="pFoto" type="file" accept="image/*"></label><label class="breit">Kalender im Google-Konto<select id="pKal"></select></label><label class="breit" id="pIdFeld" hidden>Kalender-ID, meist die Google-Adresse<input id="pId" autocomplete="off" autocapitalize="off"></label>
@@ -607,6 +626,13 @@ const AKT = {
   liZuTodo(e) { const x = D.listen[+e.i]; tu('aufgabeNeu', { t: x.t, wer: '', bis: '', wdh: '', notiz: x.liste }).then(ok => ok && melde('Liegt jetzt bei den Aufgaben unter „Allgemein".')); },
   essW(e) { essW = +e.i; male(); }, rezept(e) { rezeptMaske(D.rezepte[+e.i] || { t: '', zutaten: '', text: '', portionen: '' }); },
   rezeptWeg() { const r = offen, plan = D.essen.some(e => e.mittag === r.t || e.abend === r.t); frage(`Rezept „${r.t}" ganz löschen?${plan ? ' Im Essensplan bleibt der Name stehen.' : ''}`, () => tu('rezeptWeg', r.z, r.t)); },
+  ck() { ckDialog(); if (!ckL.length) $('#ckWas').focus(); },
+  ckLogin() { dialog(`<form data-f="ckLogin" class="maske"><h2 class="breit" style="margin:0">Cookidoo verbinden</h2><p class="leise breit" style="margin:0">Melde dich mit deinem Cookidoo-Konto an. Tippe auf das Feld, dann bietet dein Gerät den Schlüsselbund an. Das Passwort wird nicht gespeichert.</p><label class="breit">E-Mail<input id="ckMail" type="email" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label class="breit">Passwort<input id="ckPw" type="password" name="password" autocomplete="current-password" required></label><div class="fuss breit"><button type="button" data-a="ck">Abbrechen</button><button class="haupt">Verbinden</button></div></form>`); },
+  ckTrennen() { frage('Verbindung zu Cookidoo trennen? Rezepte und Plan in der App bleiben.', () => ruf('cookidooTrennen').then(() => { S.cookidoo = D.cookidoo = false; schreib('stand', S); melde('Cookidoo ist getrennt.'); }, e => melde(ckFehler(e))), 'Trennen'); },
+  ckWahl(e) {
+    const x = ckL[+e.i], T = D.essen.filter(t => t.d >= heute()); offen = x;
+    dialog(`<form data-f="ckPlan" class="maske"><h2 class="breit" style="margin:0">${esc(x.t)}</h2><label>Tag<select id="ckTag"><option value="">nur merken</option>${T.map(t => `<option value="${t.d}">${t.d === heute() ? 'Heute' : schoen(t.d, { weekday: 'long', day: 'numeric', month: 'numeric' })}</option>`).join('')}</select></label><label>Mahlzeit<select id="ckFeld"><option value="abend">Abend</option><option value="mittag">Mittag</option></select></label><a class="breit" style="font-weight:700;color:var(--knopf);padding:10px 0" href="https://cookidoo.de/recipes/recipe/de-DE/${esc(x.id)}" target="_blank" rel="noopener noreferrer">In Cookidoo ansehen</a><div class="fuss breit"><button type="button" data-a="ck">Zurück</button><button class="haupt">Übernehmen</button></div></form>`);
+  },
   rezeptX(e) { offen = D.rezepte[+e.i]; AKT.rezeptWeg(); },
   platzWeg(e) { const [d, f] = e.w.split('|'), k = 'essen:' + e.w; if ($('#dlg').open) $('#dlg').close(); setze([{ d, feld: f, t: '' }]); if (D.zu[k]) tu('zustaendig', k, ''); melde('Vom Tag entfernt. Das Rezept bleibt erhalten.'); },
   platz(e) { const [d, f] = e.w.split('|'), t = (essenAm(d) || {})[f] || '', frei = t && !D.rezepte.some(r => r.t === t); offen = { d, f }; dialog(`<form data-f="platz" class="maske"><h2 class="breit" style="margin:0">${schoen(d)}, ${f === 'mittag' ? 'Mittag' : 'Abend'}</h2><label class="breit">Rezept<select id="mRezept">${opt(D.rezepte.map(r => r.t), t, 'kein Rezept')}</select></label><label class="breit">Oder etwas anderes<input id="mFrei" value="${frei ? esc(t) : ''}" placeholder="Bei Oma, Reste, Pizza bestellen" autocomplete="off"></label><label class="breit">Wer kocht?<select id="mWer">${opt(D.personen.map(p => p.name), D.zu["essen:" + e.w], "niemand")}</select></label>${t ? `<button type="button" class="breit weg" data-a="platzWeg" data-w="${e.w}">Von diesem Tag entfernen</button>` : ''}${fuss()}</form>`); },
@@ -641,9 +667,13 @@ const AKT = {
   },
   rahmenAn() { zeigeRahmen(); }, ort() { dialog(`<form data-f="ort" class="maske"><h2 class="breit" style="margin:0">Wetter</h2><label class="breit">Ort oder Postleitzahl<input id="oName" value="${esc(ortW ? ortW.n : '')}" autocomplete="off"></label><p class="leise breit" style="margin:0">Leer lassen, um das Wetter auszublenden.</p>${fuss(false)}</form>`); },
   fotoWeg(e) { fotos.weg(+e.i).then(male); }, fotosWeg() { frage(`Alle ${fotos.l.length} Fotos aus dem Bilderrahmen entfernen? In deiner Mediathek bleiben sie erhalten.`, () => fotos.leeren().then(male), 'Entfernen'); },
+  zurueck() { const f = zurueck; $('#meldung').textContent = ''; zurueck = null; if (f) f(); },
   zu() { $('#dlg').close(); }, ja() { $('#dlg').close(); if (ja) ja(); }
 };
-const fertig = (a, ok) => { if (ok && a.wdh && a.bis) tu('aufgabeHaken', a.z, a.t, true).then(x => x && melde('Erledigt. Die Aufgabe kommt zum nächsten Termin wieder.')); else verschiebe(a, a.wer, ok); };
+const fertig = (x, ok) => {
+  const a = { ...x }, wieder = ok && a.wdh && a.bis; if (wieder) tu('aufgabeHaken', a.z, a.t, true); else verschiebe(x, a.wer, ok);
+  if (ok) melde(wieder ? 'Erledigt, kommt zum nächsten Termin wieder.' : 'Erledigt.', () => tu('aufgabeAendern', a.z, a.t, { t: a.t, wer: a.wer, bis: a.bis, wdh: a.wdh, notiz: a.notiz, ok: false }));
+};
 
 const w = id => document.getElementById(id).value.trim();
 const zugaenge = l => dialog(`<h2>Geräte und Zugänge</h2><p class="leise">Jeder Zugang öffnet alles in der App. Gib den Link nur an die Person weiter, für die er gedacht ist.</p><ul>${l.map(z => `<li><span class="t">${esc(z.name)}</span>${V && V.code.startsWith(z.kennung) ? '<span class="leise">dieses Gerät</span>' : `<button class="klein" data-a="zugangWeg" data-w="${esc(z.kennung)}">Sperren</button>`}</li>`).join('')}</ul><form data-f="zugang" class="maske" style="margin-top:14px"><label class="breit">Neuer Zugang für<input id="zuName" placeholder="Anna, Wand-Tablet" required autocomplete="off"></label><div class="fuss breit"><button type="button" data-a="zu">Schließen</button><button class="haupt">Link erstellen</button></div></form>`);
@@ -689,6 +719,24 @@ const willkommen = async name => {
 };
 const verbinden = () => dialog(`<form data-f="verbinden" class="maske"><h2 class="breit" style="margin:0">App verbinden</h2><p class="leise breit" style="margin:0">Am einfachsten geht es per QR-Code: Auf einem verbundenen Gerät Einstellungen, „Gerät hinzufügen" öffnen und den Code mit der Kamera dieses Geräts scannen.</p><p class="leise breit" style="margin:0">Oder füge hier einen Einladungslink ein.</p><label class="breit">Einladungslink<input id="vLink" autocomplete="off" autocapitalize="off"></label><p class="leise breit" style="margin:0">Beim allerersten Gerät trägst du stattdessen die beiden Angaben aus Google Apps Script ein.</p><label class="breit">Adresse der Web-App<input id="vApi" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off"></label><label class="breit">Zugangscode<input id="vCode" autocomplete="off" autocapitalize="off"></label><div class="fuss breit"><button type="button" data-a="probe">Vorschau ansehen</button><button class="haupt">Verbinden</button></div></form>`);
 const FORM = {
+  ckSuche() {
+    ckQ = w('ckWas'); ckL = []; $('#ckWas').blur(); $('#ckTreffer').innerHTML = '<p class="leise">Suche läuft …</p>'; const q = ckQ;
+    ruf('cookidooSuche', q).then(l => { if (q !== ckQ) return; ckL = l; const z = $('#ckTreffer'); if (z) z.innerHTML = l.length ? ckTreffer() : '<p class="leise">Nichts gefunden.</p>'; }, e => { const z = $('#ckTreffer'); if (z) z.innerHTML = `<p class="leise">${esc(ckFehler(e))}</p>`; });
+    return false;
+  },
+  ckLogin() {
+    const m = w('ckMail'), p = $('#ckPw').value; $('#ckPw').value = '';
+    dialog('<h2>Cookidoo verbinden</h2><p class="leise">Wird angemeldet …</p>');
+    ruf('cookidooVerbinden', m, p).then(x => { S.cookidoo = D.cookidoo = true; schreib('stand', S); ckDialog(); melde(x.hinweis || 'Cookidoo ist verbunden.'); }, e => { AKT.ckLogin(); $('#ckMail').value = m; melde(ckFehler(e)); });
+    return false;
+  },
+  ckPlan() {
+    const x = offen, d = w('ckTag'), feld = w('ckFeld'), da = D.rezepte.find(r => ckId(r) === x.id), los = t => { if (d) setze([{ d, feld, t }]); if ($('#dlg').open) $('#dlg').close(); ansicht = 'rezepte'; if (d) essW = d >= plus(montag(heute()), 7) ? 1 : 0; male(); melde(d ? 'Eingeplant.' : 'Rezept gemerkt.'); };
+    if (da) { los(da.t); return false; }
+    dialog(`<h2>${esc(x.t)}</h2><p class="leise">Zutaten werden geholt …</p>`);
+    ruf('cookidooRezept', x.id).then(r => { if (D.rezepte.some(y => y.t === r.t)) r.t += ' (Cookidoo)'; if (D.rezepte.some(y => y.t === r.t)) r.t += ' ' + x.id; tu('rezeptSpeichern', 0, '', r); los(r.t); }, e => { ckDialog(); melde(ckFehler(e)); });
+    return false;
+  },
   einladen() { qrZeigen(w('eName')); return false; },
   zugang() { const n = w('zuName'); ruf('zugangNeu', n).then(x => { const u = location.href.split('#')[0] + alsLink({ api: V.api, code: x.code }); dialog(`<h2>Link für ${esc(n)}</h2><p class="leise">Auf dem anderen Gerät öffnen und zum Home-Bildschirm hinzufügen.</p><input id="zLink" readonly value="${esc(u)}"><div class="fuss" style="margin-top:14px"><button data-a="zu">Fertig</button><button class="haupt" data-a="kopiere">Link kopieren</button></div>`); }, e => melde(e.message)); },
   verbinden() { const m = w('vLink').match(/#v=([\w-]+)/); let x = null; try { x = m ? JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))) : { api: w('vApi'), code: w('vCode') }; } catch (e) {} if (!gueltig(x)) { setTimeout(() => { verbinden(); melde('Diese Angaben stimmen nicht.'); }); return; } V = x; schreib('verbindung', V); online = true; S = S || null; male(); abgleich(); },
@@ -984,7 +1032,8 @@ if (S) rechne();
 if (ich && D && person(ich)) ansicht = 'personen';
 uhr(); male(); wetter();
 let neuDa = null; try { neuDa = sessionStorage.getItem('neuDa'); sessionStorage.removeItem('neuDa'); } catch (e) {}
-if (einladung.length && !probe) {
+if (fremdV) frage('Dieser Link verbindet das Gerät mit einer anderen Familie. Nur bestätigen, wenn du ihn selbst angefordert hast. Noch nicht hochgeladene Änderungen gehen dabei verloren.', () => { ['stand', 'offen', 'zeit'].forEach(k => localStorage.removeItem('familie.' + k)); V = fremdV; schreib('verbindung', V); festmachen(); }, 'Wechseln');
+else if (einladung.length && !probe) {
   if (!V) beitreten();
   else ruf('zugangListe').then(() => { try { sessionStorage.setItem('neuDa', ''); } catch (e) {} festmachen(); }, e => { if (e.zugang) beitreten(); else abgleich(); });
 } else if (!V && !probe) verbinden();
