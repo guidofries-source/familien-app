@@ -335,16 +335,16 @@ const pushAnmelden = async () => {
   s = s || await g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   const c = await caches.open(PRIVAT), alt = await c.match('zugang').then(x => x ? x.json() : {}).catch(() => ({}));
   const t = await ruf('pushAn', ich, s.endpoint, V.code.slice(0, 8));
-  await c.put('zugang', new Response(JSON.stringify({ api: V.api, code: V.code, name: ich, seit: alt.name === ich && alt.seit || t }))); schreib('pushKey', k); schreib('push', ich + '|' + s.endpoint);
+  await c.put('zugang', new Response(JSON.stringify({ api: V.api, code: V.code, name: ich, seit: alt.name === ich && alt.seit || t }))); schreib('pushKey', k); schreib('push', ich + '|' + s.endpoint); schreib('pushTag', heute());
 };
 const pushAbmelden = async () => {
   await ruf('pushAus', V.code.slice(0, 8)); schreib('push', ''); await caches.delete(PRIVAT);
   const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (s) await s.unsubscribe();
 };
-/* Hält die Anmeldung aktuell, wenn das Gerät jemand anderem gehört oder der Push-Dienst die Adresse gewechselt hat */
+/* Meldet sich täglich neu an, falls der Push-Dienst oder das Skript das Gerät vergessen hat. Hält die Anmeldung auch aktuell, wenn das Gerät jemand anderem gehört oder der Push-Dienst die Adresse gewechselt hat */
 const pushPflegen = async () => {
   if (probe || !pushAktiv()) return;
-  try { if (!ich) return await pushAbmelden().then(male); const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s || lies('push', '') !== ich + '|' + s.endpoint) await pushAnmelden(); } catch (e) {}
+  try { if (!ich) return await pushAbmelden().then(male); const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s || lies('pushTag', '') !== heute() || !(D.push || []).includes(ich) || lies('push', '') !== ich + '|' + s.endpoint) await pushAnmelden(); } catch (e) {}
 };
 let pushZeit = 0;
 /* Wie tu, aber ohne die Seite neu zu zeichnen: beim Schreiben in Projekten. Änderungen am selben Baustein werden zusammengefasst. */
