@@ -323,7 +323,7 @@ const ckHolen = nach => {
   if (probe || !online || !D || !D.cookidoo || Q.length || Date.now() - ckZeit < nach) return; ckZeit = Date.now();
   ruf('cookidooAbgleich').then(x => { if (x.neu) abgleich(); }, e => { if (/abgelaufen/.test(e.message)) { melde(e.message); abgleich(); } });
 };
-const zielVon = t => /^(neuer )?termin(?! ?heute)/i.test(t) ? 'kalender' : /^((neue )?aufgabe|kommentar)/i.test(t) ? 'todos' : /^(einkauf|neues auf der einkauf)/i.test(t) ? 'einkauf' : /^(essen|neues rezept|rezept)/i.test(t) ? 'rezepte' : /^(liste|projekt)/i.test(t) ? 'listen' : 'heute';
+const zielVon = t => /^((neuer )?termin(?! ?heute)|eingeplant)/i.test(t) ? 'kalender' : /^((neue )?aufgabe|kommentar)/i.test(t) ? 'todos' : /^(einkauf|neues auf der einkauf)/i.test(t) ? 'einkauf' : /^(essen|neues rezept|rezept)/i.test(t) ? 'rezepte' : /^(liste|projekt)/i.test(t) ? 'listen' : 'heute';
 /* Glocke: die Mitteilungen der letzten zwei Wochen für die Person, der dieses Gerät gehört */
 const neuesDa = () => !!ich && ((D.neues || {})[ich] || 0) > lies('gesehen:' + ich, 0);
 const REAKTION = [['👍', 'findet das gut'], ['❤️', 'liebt das'], ['😂', 'lacht sich kaputt'], ['👎', 'findet das blöd'], ['🤮', 'findet das zum Kotzen']];
@@ -415,7 +415,7 @@ const aufgabeUnterschied = a => {
   return l;
 };
 const BTEXT = {
-  termin: () => `${offen.id ? 'Termin geändert' : 'Neuer Termin'}: ${w('tTitel')}, ${schoen(w('tTag'))}${$('#tGanz').checked ? '' : ', ' + w('tVon')}${w('tOrt') ? ', ' + w('tOrt') : ''}`,
+  termin: () => `${offen.id ? 'Termin geändert' : offen.plan ? 'Eingeplant' : 'Neuer Termin'}: ${w('tTitel')}, ${schoen(w('tTag'))}${$('#tGanz').checked ? '' : ', ' + w('tVon')}${w('tOrt') ? ', ' + w('tOrt') : ''}`,
   aufgabe: () => {
     const a = offen, k = $('#aKom') ? w('aKom') : '', t = w('aText'), d = a.neu ? [] : aufgabeUnterschied(a);
     if (a.neu) return `Neue Aufgabe: ${t}${w('aBis') ? (w('aFrist') ? ', am ' : ', bis ') + schoen(w('aBis')) : ''}${w('aWer') ? ', für ' + w('aWer') : ''}${prioText() ? '. ' + prioSatz(prios({ prio: prioText() })) : ''}`;
@@ -437,7 +437,7 @@ const klein1 = x => x.replace(/^[HM](?=eute|orgen)/, y => y.toLowerCase());
 /* „am": gehört genau auf diesen Tag und läuft danach weiter, bis es erledigt ist */
 const amTagF = a => a.frist === 'am' && a.bis;
 const faellig = a => amTagF(a) ? (a.bis < heute() && !a.ok ? 'offen seit ' : /^[HM](eute|orgen)/.test(wann(a.bis)) ? '' : 'am ') + klein1(wann(a.bis)) : a.bis ? (a.bis < heute() && !a.ok ? diff(a.bis, heute()) + (diff(a.bis, heute()) === 1 ? ' Tag' : ' Tage') + ' überfällig' : 'bis ' + wann(a.bis).replace(/^[HM](?=eute|orgen)/, x => x.toLowerCase())) : '';
-const karte = a => { const i = D.aufgaben.indexOf(a); return `<div class="karte tk ${a.ok ? 'ok' : ''}" data-zieh="aufgabe:${i}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${prioP(a)}${a.bis || a.wdh || a.notiz || a.kom ? `<small class="${a.bis && a.bis < heute() && !a.ok ? 'spaet' : ''}">${esc([faellig(a), a.wdh, a.notiz, komZahl(a)].filter(Boolean).join(' · '))}</small>` : ''}</button></div>`; };
+const karte = a => { const i = D.aufgaben.indexOf(a); return `<div class="karte tk ${a.ok ? 'ok' : ''}" data-zieh="aufgabe:${i}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${prioP(a)}${a.bis || a.wdh || a.notiz || a.kom || planKurz(a) ? `<small class="${a.bis && a.bis < heute() && !a.ok ? 'spaet' : ''}">${esc([faellig(a), planKurz(a), a.wdh, a.notiz, komZahl(a)].filter(Boolean).join(' · '))}</small>` : ''}</button></div>`; };
 /* Prioritäten: je Person 1 (sehr dringend) bis 3 (geht so), gespeichert als Text wie „Anna 1, Tom 3" */
 const PRIO = { 1: 'sehr dringend', 2: 'wichtig', 3: 'geht so' };
 const prioLeute = () => { const l = String(D.zu['app:prio'] || '').split(', ').map(person).filter(Boolean); return l.length ? l : D.personen; };
@@ -449,6 +449,10 @@ const nachPrio = l => l.slice().sort((a, b) => prioRang(a) - prioRang(b) || ((a.
 const kommentare = a => String(a.kom || '').split('\n').filter(x => x.trim()).map(x => { const m = /^(\d\d?\.\d\d?\.\d{4}),? (\d\d?:\d\d) ([^:]{1,40}): (.*)$/.exec(x); return m ? { x, wann: m[1] + ', ' + m[2], wer: m[3], t: m[4] } : { x, wann: '', wer: '', t: x }; });
 const komZahl = a => { const n = kommentare(a).length; return n ? n + (n === 1 ? ' Kommentar' : ' Kommentare') : ''; };
 const nachDatum = l => l.slice().sort((a, b) => (a.bis || '9') < (b.bis || '9') ? -1 : (a.bis || '9') > (b.bis || '9') ? 1 : prioRang(a) - prioRang(b));
+/* Eingeplante Aufgaben: Der Termin trägt in der Beschreibung die Zeile „Aufgabe: Name" */
+const planA = t => (/^Aufgabe: (.+)$/m.exec(t.besch || '') || ['', ''])[1].trim(), ohnePlan = x => String(x || '').replace(/^Aufgabe: .*\n?/m, '').trim();
+const planT = a => D.termine.liste.filter(t => !t.fremd && t.dbis >= heute() && planA(t) === a.t).sort((x, y) => x.d + x.von < y.d + y.von ? -1 : 1);
+const planWann = (t, o) => schoen(t.d, o) + (t.ganz ? '' : ', ' + t.von), planKurz = a => { const t = !a.ok && planT(a)[0]; return t ? 'eingeplant ' + planWann(t, { weekday: 'short', day: 'numeric', month: 'numeric' }) : ''; };
 const essenAm = d => D.essen.find(e => e.d === d);
 const listen = () => [...new Set(['Einkaufszettel', ...D.einkauf.map(a => a.liste), liste])];
 
@@ -573,7 +577,7 @@ const SEITEN = {
     const wahl = `<span class="wahl"><button data-a="todoA" data-w="liste" aria-pressed="${todoA === 'liste'}">Personen</button><button data-a="todoA" data-w="board" aria-pressed="${todoA === 'board'}">Board</button></span>`;
     if (todoA === 'board') return `<div class="kopf"><h1>Aufgaben</h1>${wahl}</div><div class="board">${spalte('Allgemein', 'wer:', auf(''))}${D.personen.map(p => spalte(p.name, 'wer:' + p.name, auf(p.name), p)).join('')}${andere.map(w => spalte(w, 'wer:' + w, auf(w))).join('')}${spalte('Erledigt', 'fertig:', D.aufgaben.filter(a => a.ok))}</div>`;
     const p = person(todoP), n = p ? p.name : '', L = D.aufgaben.filter(a => a.wer === n), offen = nachPrio(L.filter(a => !a.ok)), ok = L.filter(a => a.ok), h = heute();
-    const zeile = a => { const i = D.aufgaben.indexOf(a), t = [faellig(a), a.wdh, a.notiz, komZahl(a)].filter(Boolean).join(' · '); return `<div class="aufg ${a.ok ? 'ok' : ''}" data-zieh="aufgabe:${i}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${prioP(a)}${t ? `<small class="${a.bis && a.bis < h && !a.ok ? 'spaet' : ''}">${esc(t)}</small>` : ''}</button></div>`; };
+    const zeile = a => { const i = D.aufgaben.indexOf(a), t = [faellig(a), planKurz(a), a.wdh, a.notiz, komZahl(a)].filter(Boolean).join(' · '); return `<div class="aufg ${a.ok ? 'ok' : ''}" data-zieh="aufgabe:${i}">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${prioP(a)}${t ? `<small class="${a.bis && a.bis < h && !a.ok ? 'spaet' : ''}">${esc(t)}</small>` : ''}</button></div>`; };
     const gruppe = (titel, l) => l.length ? `<p class="gruppe">${titel}</p>${l.map(zeile).join('')}` : '';
     return `<div class="kopf"><h1>Aufgaben</h1>${wahl}</div><div style="${p ? farbe(p.farbe) : ''}"><div class="person">${p ? bild(p, 'gross') : ALLE('gross')}<h1>${p ? esc(n) : 'Allgemein'}<span>${ok.length} von ${L.length} erledigt</span></h1><span class="balken"><i style="width:${L.length ? ok.length / L.length * 100 : 0}%"></i></span></div>
       <button class="haupt" data-a="aufgabeNeu" data-w="${esc(n)}" style="width:100%">Neue Aufgabe${p ? ' für ' + esc(n) : ''}</button>
@@ -628,7 +632,7 @@ const bereich = p => {
   const T = tage.map(d => [d, amTag(d, l => l.includes(n)).filter(t => { const neu = !gesehen.has(t); gesehen.add(t); return neu; })]).filter(x => x[1].length), eink = Object.keys(D.zu).filter(k => k.startsWith('einkauf:') && D.zu[k] === n).map(k => k.slice(8)), li = Object.keys(D.zu).filter(k => k.startsWith('liste:') && D.zu[k] === n).map(k => k.slice(6)).filter(x => D.listen.some(y => y.liste === x));
   const koch = D.essen.filter(e => e.d >= h).flatMap(e => ['mittag', 'abend'].filter(f => e[f] && D.zu['essen:' + e.d + '|' + f] === n).map(f => ({ d: e.d, f, t: e[f] })));
   const heuteT = amTag(h, l => l.includes(n)).length, rOffen = ro.filter(r => !r.tage[wtag()]).length, faell = L.filter(a => a.bis && a.bis <= h).length;
-  const auf = a => { const i = D.aufgaben.indexOf(a), t = [faellig(a), a.wdh, a.notiz, komZahl(a)].filter(Boolean).join(' · '); return `<div class="aufg">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${prioP(a)}${t ? `<small class="${a.bis && a.bis < h ? 'spaet' : ''}">${esc(t)}</small>` : ''}</button></div>`; };
+  const auf = a => { const i = D.aufgaben.indexOf(a), t = [faellig(a), planKurz(a), a.wdh, a.notiz, komZahl(a)].filter(Boolean).join(' · '); return `<div class="aufg">${haken('abhaken', i, a.ok, a.t)}<button data-a="aufgabe" data-i="${i}">${esc(a.t)}${prioP(a)}${t ? `<small class="${a.bis && a.bis < h ? 'spaet' : ''}">${esc(t)}</small>` : ''}</button></div>`; };
   const teil = (titel, knopf, inhalt, nichts) => `<section><h2>${titel}${knopf}</h2>${inhalt || leer(nichts)}</section>`;
   return `<div style="${farbe(p.farbe)}"><div class="kopf ichkopf">${bild(p, 'gross')}<h1>${esc(n)}</h1><button data-a="ich" data-w="${esc(ich === n ? '' : n)}" aria-pressed="${ich === n}">Das bin ich</button><button data-a="person" data-i="${D.personen.indexOf(p)}">Profil</button></div>
   <div class="kurz"><div><span class="zahl">${heuteT}</span>Termine heute</div><div><span class="zahl">${faell}</span>Aufgaben fällig</div><div><span class="zahl">${L.length}</span>Aufgaben offen</div><div><span class="zahl">${rOffen}</span>Routinen offen</div></div>
@@ -688,12 +692,13 @@ const zielListe = t => {
   e.innerHTML = `<option value="">Automatisch (${esc(q ? q.name : p && p.kal ? p.name : 'Familie')})</option>` + zielKal().map(k => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join(''); e.value = wahl;
 };
 const terminMaske = t => {
-  offen = t; const alle = t.wer.length > 1 && t.wer.length === D.personen.length, h = p2(Math.min(22, new Date().getHours() + 1)), ganz = t.id ? t.ganz : false;
+  t = offen = { ...t, plan: planA(t) }; const zurA = t.id && t.plan && D.aufgaben.find(a => a.t === t.plan), alle = t.wer.length > 1 && t.wer.length === D.personen.length, h = p2(Math.min(22, new Date().getHours() + 1)), ganz = t.id ? t.ganz : false;
   const kreis = (art, name, wert, an, p) => `<label style="${p ? farbe(p.farbe) : ''}"><input type="checkbox" ${art}="${esc(wert)}"${an ? ' checked' : ''}>${p ? bild(p) : `<span class="bild" style="--p:#dfe5e7;--pt:#5f6b74">${name === 'Alle' ? '<svg viewBox="0 0 24 24" width="62%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7M6 9.500V20h12V9.500"/></svg>' : '<svg viewBox="0 0 24 24" width="50%" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><path d="M5 12h14"/></svg>'}</span>`}${esc(name)}</label>`;
   const zt = t.serie ? ' data-zeit' : '';
-  dialog(`<form data-f="termin"><div class="tkopf"><button type="button" data-a="zu">Abbrechen</button><h2>${t.id ? 'Termin' : 'Neuer Termin'}</h2><button class="haupt">Speichern</button></div>
+  dialog(`<form data-f="termin"><div class="tkopf"><button type="button" data-a="zu">Abbrechen</button><h2>${t.id ? 'Termin' : t.plan ? 'Einplanen' : 'Neuer Termin'}</h2><button class="haupt">Speichern</button></div>
   ${t.serie ? '<div class="tblock"><div class="tz"><span>Serientermin</span><span class="wahl"><button type="button" data-a="umfang" data-w="einer" aria-pressed="true">Nur dieser</button><button type="button" data-a="umfang" data-w="alle" aria-pressed="false">Ganze Serie</button></span></div><p class="leise serie" id="tSerie" hidden>Titel, Personen, Farbe, Ort und Erinnerung gelten dann für alle Termine der Serie. Für andere Tage oder Uhrzeiten die Serie bitte löschen und neu anlegen.</p></div>' : ''}
-  <div class="tblock"><input id="tTitel" value="${esc(t.t)}" placeholder="Titel" aria-label="Titel" required autocomplete="off"><textarea id="tBesch" placeholder="Beschreibung" aria-label="Beschreibung">${esc(t.besch)}</textarea></div>
+  <div class="tblock"><input id="tTitel" value="${esc(t.t)}" placeholder="Titel" aria-label="Titel" required autocomplete="off"><textarea id="tBesch" placeholder="Beschreibung" aria-label="Beschreibung">${esc(ohnePlan(t.besch))}</textarea></div>
+  ${zurA ? `<div class="tblock"><div class="tz"><span>Aufgabe${zurA.ok ? ' (erledigt)' : ''}</span><span style="display:flex;gap:8px"><button type="button" data-a="planAufgabe">Öffnen</button>${zurA.ok ? '' : '<button type="button" data-a="planFertig">Erledigt</button>'}</span></div></div>` : ''}
   <div class="tblock"><div class="twer" role="group" aria-label="Für wen">${kreis('data-sonder', 'Ohne', 'ohne', !t.wer.length)}${kreis('data-sonder', 'Alle', 'alle', alle)}${D.personen.map(p => kreis('data-wer', p.name, p.name, !alle && t.wer.includes(p.name), p)).join('')}</div></div>
   ${pushLeute().length ? `<div class="tblock" style="padding:6px 14px">${bescheidWahl()}</div>` : ''}<div class="tblock"><label class="tz"${zt}><span>Ganztägig</span><input id="tGanz" type="checkbox" class="schalter" role="switch"${ganz ? ' checked' : ''}></label>
   <div class="tz"${zt}><span>Beginn</span><input id="tTag" type="date" aria-label="Beginn, Tag" value="${t.d}" required><input id="tVon" type="time" aria-label="Beginn, Uhrzeit" value="${t.von || h + ':00'}"></div>
@@ -796,7 +801,7 @@ document.addEventListener('focusout', ev => {
   sichern(); const k = b.dataset.k, leerN = !ev.target.value.trim();
   setTimeout(() => { if (document.activeElement && document.activeElement.closest('.bl') || $('#dlg').open || ansicht !== 'listen') return; const x = leerN && block(k); if (x) blockLoeschen(x); if (x || wartet) { rechne(); male(); } }, 400);
 });
-const aufgabeMaske = a => { offen = a; bschVon = false; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">${a.neu ? 'Neue Aufgabe' : 'Aufgabe'}</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Fällig<select id="aFrist"><option value="">bis zum Tag</option><option value="am"${a.frist === 'am' ? ' selected' : ''}>genau am Tag</option></select></label><label>Datum<input id="aBis" type="date" value="${a.bis}"></label><label class="breit">Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label>${prioWahl(a)}${a.neu ? '' : `${komTeil(a)}<button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>`}${bescheidWahl()}${fuss(!a.neu && 'aufgabeWeg')}</form>`); if (a.neu) $('#aText').focus(); };
+const aufgabeMaske = a => { offen = a; bschVon = false; dialog(`<form data-f="aufgabe" class="maske"><h2 class="breit" style="margin:0">${a.neu ? 'Neue Aufgabe' : 'Aufgabe'}</h2><label class="breit">Was<input id="aText" value="${esc(a.t)}" required autocomplete="off"></label><label>Wer<select id="aWer">${opt([...new Set([...D.personen.map(p => p.name), a.wer].filter(Boolean))], a.wer, 'Allgemein')}</select></label><label>Wiederholung<select id="aWdh">${opt(['täglich', 'wöchentlich', 'monatlich', 'jährlich'], a.wdh, 'einmalig')}</select></label><label>Fällig<select id="aFrist"><option value="">bis zum Tag</option><option value="am"${a.frist === 'am' ? ' selected' : ''}>genau am Tag</option></select></label><label>Datum<input id="aBis" type="date" value="${a.bis}"></label><label class="breit">Notiz<input id="aNotiz" value="${esc(a.notiz)}" autocomplete="off"></label><div class="breit" style="display:grid;gap:8px">${a.neu ? '' : planT(a).slice(0, 3).map(t => `<button type="button" data-a="planZeigen" data-w="${esc(t.id)}" data-v="${t.d}">Eingeplant: ${esc(planWann(t, { weekday: 'short', day: 'numeric', month: 'short' }))}</button>`).join('')}${a.ok ? '' : `<button type="button" data-a="einplanen">${a.neu ? 'Speichern und einplanen' : planT(a).length ? 'Weiteren Termin einplanen' : 'Im Kalender einplanen'}</button>`}</div>${prioWahl(a)}${a.neu ? '' : `${komTeil(a)}<button type="button" class="breit" data-a="erledigt">${a.ok ? 'Wieder öffnen' : 'Als erledigt markieren'}</button>`}${bescheidWahl()}${fuss(!a.neu && 'aufgabeWeg')}</form>`); if (a.neu) $('#aText').focus(); };
 /* Cookidoo: Die Anmeldung läuft einmal über das eigene Skript, das Passwort wird weder hier noch dort gespeichert. */
 const ckId = r => (/^https:\/\/cookidoo\.de\/recipes\/recipe\/de-DE\/(r\d+)/m.exec(r.text || '') || [])[1];
 const ckFehler = e => e.dort || e.zugang ? e.message : 'Cookidoo geht nur online.';
@@ -860,6 +865,16 @@ const AKT = {
   komWeg(e) { const k = kommentare(offeneAufgabe())[+e.i]; if (!k) return; tu('aufgabeKommentarWeg', offen.z, offen.t, k.x); $('#komL').innerHTML = komListe(offeneAufgabe()); },
   aufgabeNeu(e) { aufgabeMaske({ neu: true, t: '', wer: e.w || '', bis: '', wdh: '', notiz: '', prio: '' }); },
   aufgabe(e) { aufgabeMaske(D.aufgaben[+e.i]); }, aufgabeWeg() { const a = offen; frage(`„${a.t}" löschen?`, () => tu('aufgabeWeg', a.z, a.t)); },
+  einplanen() {
+    const a = offen, t = w('aText'), wer = w('aWer'), bis = w('aBis'); let an = bescheidAn(); if (!t) return $('#aText').focus();
+    if (a.neu || w('aKom') || aufgabeUnterschied(a).length) { const x = BTEXT.aufgabe(); FORM.aufgabe(); bescheidSenden(an, x); an = []; }
+    const h = heute(), std = new Date().getHours(), d = bis > h ? bis : std > 18 ? plus(h, 1) : h;
+    terminMaske({ t, wer: wer && person(wer) ? [wer] : ich && person(ich) ? [ich] : [], d, dbis: d, von: d > h ? '10:00' : '', bis: d > h ? '11:00' : '', ort: '', besch: 'Aufgabe: ' + t, erinnern: -1, farbe: '' });
+    $$('[name=besch]').forEach(x => x.checked = an.includes(x.value));
+  },
+  planZeigen(e) { const t = D.termine.liste.find(t => t.id === e.w && t.d === e.v); if (t) terminMaske(t); },
+  planAufgabe() { const a = D.aufgaben.find(a => a.t === offen.plan); if (a) { aufgabeMaske(a); } },
+  planFertig() { const a = D.aufgaben.find(a => a.t === offen.plan); $('#dlg').close(); if (a) fertig(a, true); },
   erledigt() { const a = offen; $('#dlg').close(); fertig(a, !a.ok); },
   fertigWeg() { const l = D.aufgaben.filter(a => a.ok); frage(`${l.length} erledigte Aufgaben löschen?`, () => { l.forEach(a => { const x = D.listen.find(x => !x.art && !x.ok && x.liste === a.notiz && x.t === a.t); if (x) tu('blockSetzen', x.liste, x.id || nid(), { ok: true }, { z: x.z, t: x.t }); }); l.forEach(a => tu('aufgabeWeg', a.z, a.t)); }); },
   einkauf(e) { const a = D.einkauf[+e.i]; a.ok = !a.ok; male(); tu('einkaufHaken', a.z, a.t, a.ok); }, aufraeumen() { tu('einkaufAufraeumen', liste); },
@@ -1012,7 +1027,7 @@ const FORM = {
   zugang() { const n = w('zuName'); ruf('zugangNeu', n).then(x => { const u = location.href.split('#')[0] + alsLink({ api: V.api, code: x.code }); dialog(`<h2>Link für ${esc(n)}</h2><p class="leise">Auf dem anderen Gerät öffnen und zum Home-Bildschirm hinzufügen.</p><input id="zLink" readonly value="${esc(u)}"><div class="fuss" style="margin-top:14px"><button data-a="zu">Fertig</button><button class="haupt" data-a="kopiere">Link kopieren</button></div>`); }, e => melde(e.message)); },
   verbinden() { const m = w('vLink').match(/#v=([\w-]+)/); let x = null; try { x = m ? JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))) : { api: w('vApi'), code: w('vCode') }; } catch (e) {} if (!gueltig(x)) { setTimeout(() => { verbinden(); melde('Diese Angaben stimmen nicht.'); }); return; } V = x; schreib('verbindung', V); online = true; S = S || null; male(); abgleich(); },
   termin() {
-    const t = offen, g = $('#tGanz').checked, a = { t: w('tTitel'), besch: w('tBesch'), wer: terminWer(), ziel: $('#tKal') ? $('#tKal').value : t.ziel || '', d: w('tTag'), dbis: w('tTagBis'), von: g ? '' : w('tVon'), bis: g ? '' : w('tBis'), ort: w('tOrt'), erinnern: +w('tErin'), farbe: $('[name=tFarbe]:checked').value, wdh: t.serie ? '' : w('tWdh') };
+    const t = offen, g = $('#tGanz').checked, a = { t: w('tTitel'), besch: [ohnePlan(w('tBesch')), t.plan && 'Aufgabe: ' + t.plan].filter(Boolean).join('\n'), wer: terminWer(), ziel: $('#tKal') ? $('#tKal').value : t.ziel || '', d: w('tTag'), dbis: w('tTagBis'), von: g ? '' : w('tVon'), bis: g ? '' : w('tBis'), ort: w('tOrt'), erinnern: +w('tErin'), farbe: $('[name=tFarbe]:checked').value, wdh: t.serie ? '' : w('tWdh') };
     if (t.serie && $('[data-a=umfang][data-w=alle]').getAttribute('aria-pressed') === 'true') return tu('serieAendern', t.kal, t.id, t.d, a);
     if (a.wdh) {
       if (g && a.dbis > a.d) return melde('Eine ganztägige Serie geht nur mit einem Tag pro Termin. Bitte Beginn und Ende auf denselben Tag stellen.'), false;
@@ -1021,7 +1036,7 @@ const FORM = {
     }
     return t.id ? tu('terminAendern', t.kal, t.id, t.d, a) : tu('terminNeu', { ...a, lid: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) });
   },
-  aufgabe() { const a = offen; const x = { t: w('aText'), wer: w('aWer'), bis: w('aBis'), wdh: w('aWdh'), notiz: w('aNotiz'), prio: prioText(), frist: w('aFrist') }; if (!a.neu) komSenden(); return a.neu ? tu('aufgabeNeu', x) : tu('aufgabeAendern', a.z, a.t, { ...x, ok: a.ok }); },
+  aufgabe() { const a = offen; const x = { t: w('aText'), wer: w('aWer'), bis: w('aBis'), wdh: w('aWdh'), notiz: w('aNotiz'), prio: prioText(), frist: w('aFrist') }; if (!a.neu) { komSenden(); if (x.t !== a.t) D.termine.liste.filter(t => !t.fremd && !t.serie && planA(t) === a.t).forEach(t => tu('terminAendern', t.kal, t.id, t.d, { ...t, t: t.t === a.t ? x.t : t.t, besch: t.besch.replace(/^Aufgabe: .*$/m, () => 'Aufgabe: ' + x.t), wdh: '' })); } return a.neu ? tu('aufgabeNeu', x) : tu('aufgabeAendern', a.z, a.t, { ...x, ok: a.ok }); },
   einkaufNeu: () => tu('einkaufNeu', artikel(w('sArtikel')).map(a => ({ ...a, liste }))),
   listeNeu() { liste = w('lName').slice(0, 40); male(); melde('Trag den ersten Artikel ein, dann bleibt die Liste bestehen.'); },
   liNeu() { offL = w('liName').slice(0, 60); neuB = { id: nid(), t: '', art: '', pos: 1000 }; const k = neuB.id; male(); setTimeout(() => fokus(k), 60); },
