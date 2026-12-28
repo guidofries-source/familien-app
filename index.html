@@ -243,10 +243,14 @@ const BEREICHE = [
 const RAD = () => `<button class="nurschmal" data-n="einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${BEREICHE[8][2]}"/></svg></button>`;
 const KATS = ['Obst & Gemüse', 'Brot', 'Kühlregal', 'Tiefkühl', 'Vorrat', 'Getränke', 'Drogerie', 'Baby & Kind', 'Sonstiges'];
 const WOERTER = [
-  [/windel|feuchtt|brei|schnuller/i, 'Baby & Kind'], [/tomaten.*dose|gehackt|passiert|bohnen|linsen|mais|kokosmilch|nudel|spaghetti|reis\b|bulgur|mehl|zucker|salz|öl\b|dose|kaffee|tee\b|müsli|gewürz|kümmel|curry|zimt|brühe|schoko|passata/i, 'Vorrat'],
-  [/apfel|äpfel|banan|birn|beere|traube|salat|gurke|tomat|paprika|karott|möhre|zwiebel|kartoffel|kürbis|ingwer|zucchini|zitron|petersilie|koriander|obst|gemüse|brokkoli|knoblauch/i, 'Obst & Gemüse'],
-  [/brot|brötchen|toast|baguette/i, 'Brot'], [/\btk\b|tiefk|\beis\b|pizza/i, 'Tiefkühl'], [/milch|joghurt|käse|butter|sahne|quark|eier|tofu|wurst|hack/i, 'Kühlregal'],
-  [/wasser|saft|bier|wein|cola|schorle/i, 'Getränke'], [/shampoo|seife|zahn|klopapier|toilettenp|spül|waschm|creme|taschent/i, 'Drogerie']
+  [/windel|feuchtt|brei\b|schnuller|babymilch|pre-?milch|gläschen/i, 'Baby & Kind'], [/\btk\b|tiefk|\beis\b|eiscreme|eiswürfel|pizza(?!teig|käse|gewürz)|pommes|fischstäb/i, 'Tiefkühl'],
+  [/shampoo|seife|zahn|deo\b|klopapier|toilettenp|küchenrolle|müllb|backpapier|alufolie|frischhalte|spül|waschm|reiniger|schwämme|duschgel|sonnencreme|handcreme|gesichtscreme|wundschutz|taschent|pflaster|tampon|wattest/i, 'Drogerie'],
+  [/saft\b|säfte|schorle|limo\b|limonade|\bcola\b|sprudel|wasser\b|smoothie|sirup|\bbier|wein\b|sekt\b/i, 'Getränke'],
+  [/joghurt|jogurt|quark|käse|crème|creme fra|schmand|skyr|pudding|hummus|kräuterbutter|frischteig|pizzateig|blätterteig/i, 'Kühlregal'],
+  [/tomaten.*dose|gehackt|passiert|passata|tomatenmark|ketchup|senf\b|mayo|pesto|bohnen|linsen|kichererbsen|mais|kokosmilch|nudel|spaghetti|penne|lasagne|reis\b|reiswaffel|couscous|bulgur|quinoa|haferflocken|grieß|mehl|zucker|salz|öl\b|essig|dose|kaffee|tee\b|kakao|müsli|cornflakes|gewürz|pulver|pfeffer|kümmel|curry|zimt|vanille|brühe|schoko|nutella|marmelade|konfitüre|honig|mus\b|nuss|nüsse|mandeln|rosinen|trocken|aufstrich|chips|keks|gummib|zwieback|knäcke|backp|püree/i, 'Vorrat'],
+  [/brot(?!auf)|brötchen|toast|baguette|brezel|croissant|wraps?\b|tortilla/i, 'Brot'],
+  [/apfel|äpfel|banan|\bbirne|beere|traube|kirsche|pfirsich|nektarin|aprikos|pflaume|zwetsch|mango|melone|kiwi|ananas|avocado|frucht|früchte|passion|maracuja|papaya|granatapf|feige|dattel|orange|mandarin|clementin|grapefruit|zitron|limette|salat|rucola|spinat|kohl|brokkoli|broccoli|gurke|tomat|paprika|karott|möhre|zwiebel|lauch|porree|sellerie|fenchel|kartoffel|kürbis|ingwer|zucchini|aubergine|radies|rettich|rote bete|spargel|pilz|champignon|erbsen|kresse|kräuter|petersilie|koriander|basilikum|minze|\bdill\b|rosmarin|thymian|obst|gemüse/i, 'Obst & Gemüse'],
+  [/milch|butter|margarine|sahne|\beier\b|feta|mozzarella|parmesan|gouda|halloumi|tofu|tempeh|wurst|würstchen|schinken|salami|aufschnitt|hack|hefe\b/i, 'Kühlregal']
 ];
 const rate = t => (WOERTER.find(w => w[0].test(t)) || [0, 'Sonstiges'])[1];
 const artikel = s => s.split(/,(?!\d)|;|\n/).map(x => x.trim()).filter(Boolean).map(x => {
