@@ -278,6 +278,9 @@ const katNeu = n => { const l = kats(), da = l.find(x => x.toLowerCase() === n.t
 const ladenMaske = n => { offen = { laden: n }; dialog(`<form data-f="laden" class="maske"><h2 class="breit" style="margin:0">${n ? 'Laden umbenennen' : 'Neuer Laden'}</h2><label class="breit">Name<input id="laName" value="${esc(n)}" placeholder="Edeka" required maxlength="30" autocomplete="off"></label>${n ? '' : '<p class="leise breit" style="margin:0">Danach bringst du die Kategorien in die Reihenfolge dieses Ladens.</p>'}${fuss()}</form>`); $('#laName').focus(); };
 const katMaske = a => { offen = { a }; dialog(`<form data-f="katNeu" class="maske"><h2 class="breit" style="margin:0">Neue Kategorie</h2><label class="breit">Name${a ? ` (für „${esc(a.t)}")` : ''}<input id="kaName" placeholder="Tierbedarf" required maxlength="30" autocomplete="off"></label>${fuss()}</form>`); $('#kaName').focus(); };
 const katVon = a => gelernt(a.t) || a.kat || 'Sonstiges';
+/* „Gibt es hier nicht": Der Artikel liegt zwei Stunden ganz unten, auf allen Geräten. Das Ende steht als „t" plus Millisekunden in „app:spaeter:Liste|artikel", danach ist er von selbst zurück. */
+const spName = a => 'app:spaeter:' + a.liste + '|' + katName(a.t).slice(4), spBis = a => +String((D && D.zu[spName(a)]) || '').slice(1) || 0, spaeter = a => spBis(a) > Date.now();
+const spWeg = a => { if (D.zu[spName(a)]) tu('zustaendig', spName(a), ''); };
 const artikel = s => s.split(/,(?!\d)|;|\n/).map(x => x.trim()).filter(Boolean).map(x => {
   const m = x.match(/^(\d+(?:[.,]\d+)?(?:\s*(?:x|kg|g|l|ml|EL|TL|Pck\.?|Packung(?:en)?|Stück|Dosen?|Flaschen?|Bund|Kisten?|Gläser|Glas))?)\s+(.+)$/i);
   const t = m ? m[2] : x; return { t, menge: m ? m[1] : '', kat: gelernt(t) || rate(t), notiz: '' };
@@ -618,12 +621,13 @@ const SEITEN = {
       <div class="wechsel">${[null, ...D.personen].map(x => { const w = x ? x.name : '', z = auf(w).length; return `<button style="${x ? farbe(x.farbe) : ''}" data-a="todoP" data-w="${esc(w)}" data-ziel="wer:${esc(w)}" aria-pressed="${w === n}">${x ? bild(x) : ALLE()}${x ? esc(w) : 'Allgemein'}${z ? `<em>${z}</em>` : ''}</button>`; }).join('')}</div>`;
   },
   einkauf() {
-    const L = D.einkauf.filter(a => a.liste === liste), offen = L.filter(a => !a.ok), fertig = L.filter(a => a.ok);
+    const L = D.einkauf.filter(a => a.liste === liste), sp = L.filter(a => !a.ok && spaeter(a)), offen = L.filter(a => !a.ok && !sp.includes(a)), fertig = L.filter(a => a.ok);
     const z = a => `<li class="${a.ok ? 'fertig' : ''}">${haken('einkauf', D.einkauf.indexOf(a), a.ok, a.t)}<span class="t">${esc(a.t)}${a.menge || a.notiz ? `<small>${esc([a.menge, a.notiz].filter(Boolean).join(' · '))}</small>` : ''}</span><button class="punkte" data-a="artikel" data-i="${D.einkauf.indexOf(a)}" aria-label="${esc(a.t)}: Kategorie oder löschen"><i></i></button></li>`;
     const g = [...new Set([...katsIn(ladenJetzt()), ...offen.map(katVon)])];
     return `<div class="kopf"><h1>Einkauf</h1><button data-a="zettel">Aus Rezepten füllen</button></div><div class="chips">${listen().map(l => { const n = D.einkauf.filter(a => a.liste === l && !a.ok).length; return `<button class="chip" data-a="liste" data-w="${esc(l)}" aria-pressed="${l === liste}">${esc(l)}${n ? ' ' + n : ''}</button>`; }).join('')}<button class="chip" data-a="listeNeu">Neue Liste</button></div>${ladenWahl()}${zuWahl("einkauf:" + liste, "Wer kauft ein?")}
     <form data-f="einkaufNeu"><div class="zeile"><input id="sArtikel" placeholder="Milch, 2 Gurken, Windeln" aria-label="Artikel" autocomplete="off" required><button class="haupt">Dazu</button></div></form>
-    ${g.map(k => { const l = offen.filter(a => katVon(a) === k); return l.length ? `<p class="kat">${esc(k)}</p><ul>${l.map(z).join('')}</ul>` : ''; }).join('') || leer('Die Liste ist leer. Mehrere Artikel trennst du mit Komma.')}
+    ${g.map(k => { const l = offen.filter(a => katVon(a) === k); return l.length ? `<p class="kat">${esc(k)}</p><ul>${l.map(z).join('')}</ul>` : ''; }).join('') || (sp.length ? '' : leer('Die Liste ist leer. Mehrere Artikel trennst du mit Komma.'))}
+    ${sp.length ? `<p class="kat">Sammler für nächsten Einkauf</p><ul>${sp.map(z).join('')}</ul>` : ''}
     ${fertig.length ? `<p class="kat">Im Wagen</p><ul>${fertig.map(z).join('')}</ul>` : ''}${L.length || liste !== 'Einkaufszettel' ? `<p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px">${fertig.length ? '<button data-a="aufraeumen">Abgehakte entfernen</button>' : ''}<button class="weg" data-a="einkaufWeg">${liste === 'Einkaufszettel' ? 'Einkaufszettel leeren' : 'Liste löschen'}</button></p>` : ''}`;
   },
   rezepte() {
@@ -910,10 +914,10 @@ const AKT = {
   planFertig() { const a = D.aufgaben.find(a => a.t === offen.plan); $('#dlg').close(); if (a) fertig(a, true); },
   erledigt() { const a = offen; $('#dlg').close(); fertig(a, !a.ok); },
   fertigWeg() { const l = D.aufgaben.filter(a => a.ok); frage(`${l.length} erledigte Aufgaben löschen?`, () => { l.forEach(a => { const x = D.listen.find(x => !x.art && !x.ok && x.liste === a.notiz && x.t === a.t); if (x) tu('blockSetzen', x.liste, x.id || nid(), { ok: true }, { z: x.z, t: x.t }); }); l.forEach(a => tu('aufgabeWeg', a.z, a.t)); }); },
-  einkauf(e) { const a = D.einkauf[+e.i]; a.ok = !a.ok; male(); tu('einkaufHaken', a.z, a.t, a.ok); }, aufraeumen() { tu('einkaufAufraeumen', liste); },
+  einkauf(e) { const a = D.einkauf[+e.i]; a.ok = !a.ok; male(); tu('einkaufHaken', a.z, a.t, a.ok); if (a.ok) spWeg(a); }, aufraeumen() { tu('einkaufAufraeumen', liste); },
   artikel(e) {
     offen = D.einkauf[+e.i]; const k = katVon(offen);
-    dialog(`<h2 style="margin-bottom:4px">${esc(offen.t)}</h2><p class="leise" style="margin:0 0 12px">Gehört zur Kategorie:</p><div class="katw" role="group" aria-label="Kategorie">${[...new Set([...kats(), k])].map(x => `<button data-a="artikelKat" data-w="${esc(x)}" aria-pressed="${x === k}">${esc(x)}</button>`).join('')}<button data-a="katPlus" data-w="1" style="color:var(--blau)">Neue Kategorie</button></div><button class="weg" style="width:100%" data-a="artikelWeg">Vom Zettel löschen</button>`);
+    dialog(`<h2 style="margin-bottom:4px">${esc(offen.t)}</h2><p class="leise" style="margin:0 0 12px">Gehört zur Kategorie:</p><div class="katw" role="group" aria-label="Kategorie">${[...new Set([...kats(), k])].map(x => `<button data-a="artikelKat" data-w="${esc(x)}" aria-pressed="${x === k}">${esc(x)}</button>`).join('')}<button data-a="katPlus" data-w="1" style="color:var(--blau)">Neue Kategorie</button></div>${offen.ok ? '' : `<button style="width:100%;margin-bottom:10px" data-a="artikelSpaeter">${spaeter(offen) ? 'Wieder einsortieren' : 'Gibt es hier nicht, später'}</button>`}<button class="weg" style="width:100%" data-a="artikelWeg">Vom Zettel löschen</button>`);
   },
   katPlus(e) { katMaske(e.w ? offen : null); },
   katHoch(e) { katRuecke(+e.i, +e.i - 1); }, katRunter(e) { katRuecke(+e.i, +e.i + 1); },
@@ -924,14 +928,18 @@ const AKT = {
     [...new Set(D.einkauf.filter(a => katVon(a) === e.w).map(a => a.t))].forEach(t => tu('zustaendig', katName(t), rate(t)));
   }); },
   artikelKat(e) { const a = offen; $('#dlg').close(); if (e.w === katVon(a)) return; tu('zustaendig', katName(a.t), e.w); melde(`„${a.t}" kommt ab jetzt immer zu ${e.w}.`); },
+  artikelSpaeter() {
+    const a = offen; $('#dlg').close(); if (spaeter(a)) return spWeg(a);
+    tu('zustaendig', spName(a), 't' + (Date.now() + 72e5)); melde(`„${a.t}" liegt für 2 Stunden ganz unten.`, () => spWeg(a));
+  },
   /* Das Skript entfernt nur Abgehaktes. Deshalb: andere Haken kurz lösen, nur diesen Artikel abhaken, aufräumen, Haken zurück. Alles geht in einem Zug raus. */
   artikelWeg() {
-    const a = offen, rest = D.einkauf.filter(x => x.liste === a.liste && x.ok && !(x.z === a.z && x.t === a.t)).map(x => [x.z, x.t]); $('#dlg').close();
+    const a = offen, rest = D.einkauf.filter(x => x.liste === a.liste && x.ok && !(x.z === a.z && x.t === a.t)).map(x => [x.z, x.t]); $('#dlg').close(); spWeg(a);
     rest.forEach(x => tu('einkaufHaken', x[0], x[1], false)); tu('einkaufHaken', a.z, a.t, true); tu('einkaufAufraeumen', a.liste);
     rest.forEach(x => tu('einkaufHaken', x[0] > a.z ? x[0] - 1 : x[0], x[1], true));
     melde(`„${a.t}" gelöscht.`, () => tu('einkaufNeu', [{ t: a.t, menge: a.menge, kat: katVon(a), notiz: a.notiz, liste: a.liste }]));
   },
-  einkaufWeg() { const n = liste, k = 'einkauf:' + n, z = D.einkauf.filter(a => a.liste === n).length, fest = n === 'Einkaufszettel', los = () => { liste = 'Einkaufszettel'; if (D.zu[k]) tu('zustaendig', k, ''); if (z) tu('einkaufWeg', n); else male(); }; if (!z) return los(); frage(fest ? `Alle ${z} Artikel vom Einkaufszettel löschen?` : `Liste „${n}" mit ${z === 1 ? 'einem Artikel' : z + ' Artikeln'} löschen?`, los, fest ? 'Leeren' : 'Löschen'); },
+  einkaufWeg() { const n = liste, k = 'einkauf:' + n, z = D.einkauf.filter(a => a.liste === n).length, fest = n === 'Einkaufszettel', los = () => { liste = 'Einkaufszettel'; if (D.zu[k]) tu('zustaendig', k, ''); Object.keys(D.zu).filter(x => x.startsWith('app:spaeter:' + n + '|')).forEach(x => tu('zustaendig', x, '')); if (z) tu('einkaufWeg', n); else male(); }; if (!z) return los(); frage(fest ? `Alle ${z} Artikel vom Einkaufszettel löschen?` : `Liste „${n}" mit ${z === 1 ? 'einem Artikel' : z + ' Artikeln'} löschen?`, los, fest ? 'Leeren' : 'Löschen'); },
   liste(e) { liste = e.w; male(); }, listeNeu() { dialog('<form data-f="listeNeu" class="maske"><label class="breit">Name der Liste<input id="lName" placeholder="Baumarkt" required autocomplete="off"></label>' + fuss() + '</form>'); },
   liOffen(e) { offL = e.w; neuB = null; male(); $('#seite').scrollTop = 0; },
   liUmbenennen() { dialog(`<form data-f="liUm" class="maske"><label class="breit">Name des Projekts<input id="liName" value="${esc(offL)}" required autocomplete="off" maxlength="60"></label>${fuss()}</form>`); },
@@ -1351,7 +1359,7 @@ const tippt = () => $('#dlg').open || !!(document.activeElement && document.acti
 $('#dlg').addEventListener('close', () => setTimeout(() => { if (wartet && !tippt()) { rechne(); male(); } }));
 let letzterTag = heute();
 setInterval(() => { uhr(); if (heute() !== letzterTag) { if (tagK === letzterTag) tagK = heute(); letzterTag = heute(); if (!tippt()) { rechne(); male(); } else wartet = true; abgleich(); } }, 10000);
-setInterval(() => { if (ansicht === 'heute' && !tippt() && !$('#rahmen').open) male(); if (kal === 'tag' && ansicht === 'kalender' && tagK === heute() && !tippt() && !$('#rahmen').open) male(); }, 60000);
+setInterval(() => { if (/^(heute|einkauf)$/.test(ansicht) && !tippt() && !$('#rahmen').open) male(); if (kal === 'tag' && ansicht === 'kalender' && tagK === heute() && !tippt() && !$('#rahmen').open) male(); }, 60000);
 setInterval(() => { if (!document.hidden) abgleich(); }, 60000); setInterval(wetter, 18e5); setInterval(wetterMalen, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) abgleich(); }); addEventListener('online', abgleich); addEventListener('offline', () => { online = false; status(); });
 
