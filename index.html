@@ -109,6 +109,7 @@ aside .zuletzt{margin-top:auto}
 /* Aufgaben einer Person */
 .person{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;margin-bottom:18px}.person .bild{grid-row:1/3}.person h1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.person h1 span{font:600 15px "Nunito Sans",sans-serif;color:var(--leise)}
 .person .balken{height:12px;margin:0}.person .balken i{background:var(--p,var(--knopf));border-radius:9px}
+.erlk{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:14px 0 8px;padding:0 4px;border:0;background:none;color:var(--leise);font-weight:700;font-size:15px;text-align:left}.erlk i{width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.erlk[aria-expanded=true] i{transform:rotate(45deg)}.spalte .erlk{margin:0;flex:none}
 .gruppe{font-size:15px;font-weight:700;color:var(--leise);margin:20px 0 8px}
 .aufg{display:flex;align-items:center;gap:4px;border-radius:14px;margin-bottom:8px;padding:4px 14px 4px 4px;min-height:60px;background:color-mix(in srgb,var(--p,#9aa7ad) 15%,var(--bg))}
 .aufg>button:last-child{flex:1;background:none;text-align:left;padding:6px 0;font-weight:700;overflow-wrap:anywhere}.aufg small{display:block;font-size:14px;font-weight:400;color:var(--leise)}.aufg small.spaet{color:var(--rot);font-weight:700}
@@ -420,6 +421,9 @@ const GEB = /geburtstag|birthday|🎂/i, ohneF = art => { const f = D && D.zu['a
 const stil = t => farbe(t.farbe) ? 'background:' + zart(t.farbe) : pf(t.wer) || 'background:' + zart(ohneF(GEB.test(t.t) ? 'geburtstag' : 'ohne'));
 const leer = t => `<p class="leise">${t}</p>`;
 const opt = (l, w, erste) => (erste ? `<option value="">${erste}</option>` : '') + l.map(x => `<option${x === w ? ' selected' : ''}>${esc(x)}</option>`).join('');
+/* Erledigte Aufgaben sind eingeklappt, bis man sie antippt */
+let erlAuf = false;
+const erlKopf = n => `<button class="erlk" data-a="erlAuf" aria-expanded="${erlAuf}"><i></i>${n} erledigte ${erlAuf ? 'ausblenden' : 'anzeigen'}</button>`;
 const haken = (akt, i, ok, name) => `<button class="haken" data-a="${akt}" data-i="${i}" aria-pressed="${ok}" aria-label="${esc(name)} erledigt"><i></i></button>`;
 /* Bescheid geben: zur Wahl stehen alle, die Mitteilungen auf ihrem Gerät eingeschaltet haben */
 const pushLeute = () => (D.push || []).filter(n => n !== ich && person(n));
@@ -601,7 +605,7 @@ const SEITEN = {
   },
   todos() {
     const andere = [...new Set(D.aufgaben.map(a => a.wer).filter(w => w && !person(w)))];
-    const spalte = (titel, ziel, l, p) => `<section class="spalte" style="${p ? farbe(p.farbe) : ''}" data-ziel="${esc(ziel)}"><h2>${p ? bild(p) : ''}${esc(titel)}<span>${l.length || ''}</span></h2>${l.map(karte).join('')}${ziel !== 'fertig:' ? `<button class="tneu" data-a="aufgabeNeu" data-w="${esc(ziel.slice(4))}" aria-label="Neue Aufgabe für ${esc(titel)}">Neue Aufgabe</button>` : l.length ? '<button class="klein" data-a="fertigWeg">Erledigte löschen</button>' : ''}</section>`;
+    const spalte = (titel, ziel, l, p) => `<section class="spalte" style="${p ? farbe(p.farbe) : ''}" data-ziel="${esc(ziel)}"><h2>${p ? bild(p) : ''}${esc(titel)}<span>${l.length || ''}</span></h2>${ziel === 'fertig:' && l.length ? erlKopf(l.length) : ''}${ziel !== 'fertig:' || erlAuf ? l.map(karte).join('') : ''}${ziel !== 'fertig:' ? `<button class="tneu" data-a="aufgabeNeu" data-w="${esc(ziel.slice(4))}" aria-label="Neue Aufgabe für ${esc(titel)}">Neue Aufgabe</button>` : l.length ? '<button class="klein" data-a="fertigWeg">Erledigte löschen</button>' : ''}</section>`;
     const auf = w => nachPrio(D.aufgaben.filter(a => !a.ok && a.wer === w));
     const wahl = `<span class="wahl"><button data-a="todoA" data-w="liste" aria-pressed="${todoA === 'liste'}">Personen</button><button data-a="todoA" data-w="board" aria-pressed="${todoA === 'board'}">Board</button></span>`;
     if (todoA === 'board') return `<div class="kopf"><h1>Aufgaben</h1>${wahl}</div><div class="board">${spalte('Allgemein', 'wer:', auf(''))}${D.personen.map(p => spalte(p.name, 'wer:' + p.name, auf(p.name), p)).join('')}${andere.map(w => spalte(w, 'wer:' + w, auf(w))).join('')}${spalte('Erledigt', 'fertig:', D.aufgaben.filter(a => a.ok))}</div>`;
@@ -610,7 +614,7 @@ const SEITEN = {
     const gruppe = (titel, l) => l.length ? `<p class="gruppe">${titel}</p>${l.map(zeile).join('')}` : '';
     return `<div class="kopf"><h1>Aufgaben</h1>${wahl}</div><div style="${p ? farbe(p.farbe) : ''}"><div class="person">${p ? bild(p, 'gross') : ALLE('gross')}<h1>${p ? esc(n) : 'Allgemein'}<span>${ok.length} von ${L.length} erledigt</span></h1><span class="balken"><i style="width:${L.length ? ok.length / L.length * 100 : 0}%"></i></span></div>
       <button class="haupt" data-a="aufgabeNeu" data-w="${esc(n)}" style="width:100%">Neue Aufgabe${p ? ' für ' + esc(n) : ''}</button>
-      ${gruppe('Überfällig', offen.filter(a => a.bis && a.bis < h && !amTagF(a)))}${gruppe('Heute', offen.filter(a => a.bis === h || amTagF(a) && a.bis < h))}${gruppe('Demnächst', offen.filter(a => a.bis > h))}${gruppe('Beliebiger Tag', offen.filter(a => !a.bis))}${offen.length ? '' : `<p class="leise" style="padding:18px 0">${L.length ? 'Alles erledigt.' : 'Noch keine Aufgaben.'}</p>`}${gruppe('Erledigt', ok)}<br></div>
+      ${gruppe('Überfällig', offen.filter(a => a.bis && a.bis < h && !amTagF(a)))}${gruppe('Heute', offen.filter(a => a.bis === h || amTagF(a) && a.bis < h))}${gruppe('Demnächst', offen.filter(a => a.bis > h))}${gruppe('Beliebiger Tag', offen.filter(a => !a.bis))}${offen.length ? '' : `<p class="leise" style="padding:18px 0">${L.length ? 'Alles erledigt.' : 'Noch keine Aufgaben.'}</p>`}${ok.length ? erlKopf(ok.length) + (erlAuf ? ok.map(zeile).join('') : '') : ''}<br></div>
       <div class="wechsel">${[null, ...D.personen].map(x => { const w = x ? x.name : '', z = auf(w).length; return `<button style="${x ? farbe(x.farbe) : ''}" data-a="todoP" data-w="${esc(w)}" data-ziel="wer:${esc(w)}" aria-pressed="${w === n}">${x ? bild(x) : ALLE()}${x ? esc(w) : 'Allgemein'}${z ? `<em>${z}</em>` : ''}</button>`; }).join('')}</div>`;
   },
   einkauf() {
@@ -875,7 +879,7 @@ const AKT = {
   umfang(e) { $$('[data-a=umfang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === e.w)); $$('[data-zeit]').forEach(x => x.hidden = e.w === 'alle'); $('#tSerie').hidden = e.w !== 'alle'; },
   serieWeg(e) { const t = offen; $('#dlg').close(); tu(e.w === 'alle' ? 'serieWeg' : 'terminWeg', t.kal, t.id, t.d); },
   terminWeg() { const t = offen; if (t.serie) return dialog(`<h2 style="margin:0 0 6px">„${esc(t.t)}" löschen?</h2><p class="leise" style="margin:0 0 14px">Die ganze Serie zu löschen entfernt auch die vergangenen Termine.</p><div style="display:grid;gap:10px"><button data-a="serieWeg" data-w="einer">Nur ${schoen(t.d)}</button><button class="weg" data-a="serieWeg" data-w="alle">Ganze Serie</button><button data-a="zu">Abbrechen</button></div>`); frage(`„${t.t}" am ${schoen(t.d)} löschen?`, () => tu('terminWeg', t.kal, t.id, t.d)); },
-  todoA(e) { todoA = e.w; male(); }, todoP(e) { todoP = e.w; male(); $('#seite').scrollTop = 0; }, abhaken(e) { const a = D.aufgaben[+e.i]; fertig(a, !a.ok); },
+  erlAuf() { erlAuf = !erlAuf; male(); }, todoA(e) { todoA = e.w; male(); }, todoP(e) { todoP = e.w; male(); $('#seite').scrollTop = 0; }, abhaken(e) { const a = D.aufgaben[+e.i]; fertig(a, !a.ok); },
   glocke() {
     const seit = lies('gesehen:' + ich, 0), alt = lies('mitteilungen:' + ich, null), wer = ich;
     dialog(`<h2>Mitteilungen</h2><div id="glL"></div><div class="fuss"><button type="button" data-a="zu">Schließen</button></div>`); glockeMalen(alt, seit);
