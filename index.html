@@ -134,6 +134,7 @@ li small,.leise{color:var(--leise);font-size:14px}li small{display:block}.fertig
 .platz{background:var(--feld);border-radius:12px;padding:8px 10px;min-height:54px;width:100%;text-align:left;font-weight:600;overflow-wrap:anywhere;font-size:15px}.platz.voll{background:var(--sanft)}.platz.leer{color:var(--leise);font-weight:400}
 .rezepte{display:grid;gap:9px}
 /* Personen */
+.katz{touch-action:pan-y}.katz .klein{margin-left:0}.katz .klein[disabled]{opacity:.25}#laeden .chips{margin-bottom:12px}
 .zuwahl{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--leise);font-size:15px;font-weight:600}.zuwahl select{width:auto;min-width:130px}
 .mitx{position:relative;display:grid}.mitx>.x{position:absolute;right:0;top:0;bottom:0;width:42px;min-height:44px;padding:0;background:none;color:var(--leise);font-size:22px;line-height:1;font-weight:400}.mitx>.x:active{color:var(--ink)}.mitx>.platz.voll{padding-right:40px}.mitx>.karte{padding-right:46px;width:100%;margin:0}
 .step{display:inline-flex;align-items:center;gap:4px;flex:none!important}.step button{min-width:44px;padding:0;font-size:22px;font-weight:600}.step input{flex:none!important;width:54px!important;min-width:0;text-align:center;padding:0 2px;font-weight:700;-moz-appearance:textfield;appearance:textfield}.step input::-webkit-inner-spin-button{display:none}
@@ -249,10 +250,10 @@ const WOERTER = [
   [/shampoo|seife|zahn|deo\b|klopapier|toilettenp|küchenrolle|müllb|backpapier|alufolie|frischhalte|spül|waschm|reiniger|schwämme|duschgel|sonnencreme|handcreme|gesichtscreme|wundschutz|taschent|pflaster|tampon|wattest/i, 'Drogerie'],
   [/saft\b|säfte|schorle|limo\b|limonade|\bcola\b|sprudel|wasser\b|smoothie|sirup|\bbier|wein\b|sekt\b/i, 'Getränke'],
   [/joghurt|jogurt|quark|käse|crème|creme fra|schmand|skyr|pudding|hummus|kräuterbutter|frischteig|pizzateig|blätterteig/i, 'Kühlregal'],
-  [/tomaten.*dose|gehackt|passiert|passata|tomatenmark|ketchup|senf\b|mayo|pesto|bohnen|linsen|kichererbsen|mais|kokosmilch|nudel|spaghetti|penne|lasagne|reis\b|reiswaffel|couscous|bulgur|quinoa|haferflocken|grieß|mehl|zucker|salz|öl\b|essig|dose|kaffee|tee\b|kakao|müsli|cornflakes|gewürz|pulver|pfeffer|kümmel|curry|zimt|vanille|brühe|schoko|nutella|marmelade|konfitüre|honig|mus\b|nuss|nüsse|mandeln|rosinen|trocken|aufstrich|chips|keks|gummib|zwieback|knäcke|backp|püree/i, 'Vorrat'],
+  [/tomaten.*dose|gehackt|passiert|passata|tomatenmark|ketchup|senf\b|mayo|pesto|bohnen|linsen|kichererbsen|mais|kokosmilch|nudel|spaghetti|penne|lasagne|reis\b|reiswaffel|couscous|bulgur|quinoa|haferflocken|grieß|mehl|zucker|salz|öl\b|essig|dose|kaffee|tee\b|kakao|müsli|cornflakes|gewürz|pulver|pfeffer|kümmel|curry|zimt|vanille|brühe|schoko|nutella|marmelade|konfitüre|honig|mus\b|nuss|nüsse|mandeln|rosinen|trocken|aufstrich|chips|keks|gummib|zwieback|knäcke|backp|püree|samen\b|flocken|soße|sauce|dattel(?!tom)/i, 'Vorrat'],
   [/brot(?!auf)|brötchen|toast|baguette|brezel|croissant|wraps?\b|tortilla/i, 'Brot'],
-  [/apfel|äpfel|banan|\bbirne|beere|traube|kirsche|pfirsich|nektarin|aprikos|pflaume|zwetsch|mango|melone|kiwi|ananas|avocado|frucht|früchte|passion|maracuja|papaya|granatapf|feige|dattel|orange|mandarin|clementin|grapefruit|zitron|limette|salat|rucola|spinat|kohl|brokkoli|broccoli|gurke|tomat|paprika|karott|möhre|zwiebel|lauch|porree|sellerie|fenchel|kartoffel|kürbis|ingwer|zucchini|aubergine|radies|rettich|rote bete|spargel|pilz|champignon|erbsen|kresse|kräuter|petersilie|koriander|basilikum|minze|\bdill\b|rosmarin|thymian|obst|gemüse/i, 'Obst & Gemüse'],
-  [/milch|butter|margarine|sahne|\beier\b|feta|mozzarella|parmesan|gouda|halloumi|tofu|tempeh|wurst|würstchen|schinken|salami|aufschnitt|hack|hefe\b/i, 'Kühlregal']
+  [/apfel|äpfel|banan|\bbirne|beere|traube|kirsche|pfirsich|nektarin|aprikos|pflaume|zwetsch|mango|melone|kiwi|ananas|avocado|frucht|früchte|passion|maracuja|papaya|granatapf|feige|orange|mandarin|clementin|grapefruit|zitron|limette|salat|rucola|spinat|kohl|brokkoli|broccoli|gurke|tomat|paprika|karott|möhre|zwiebel|lauch|porree|sellerie|fenchel|kartoffel|kürbis|ingwer|zucchini|aubergine|radies|rettich|rote bete|spargel|pilz|champignon|erbsen|kresse|kräuter|petersilie|koriander|basilikum|minze|\bdill\b|rosmarin|thymian|obst|gemüse|suppengrün/i, 'Obst & Gemüse'],
+  [/milch|butter|margarine|sahne|\beier\b|feta|mozzarella|parmesan|gouda|halloumi|tofu|tempeh|wurst|würstchen|schinken|salami|aufschnitt|hack|hefe\b|f[eé]to\b|cordon bleu/i, 'Kühlregal']
 ];
 const rate = t => (WOERTER.find(w => w[0].test(t)) || [0, 'Sonstiges'])[1];
 /* Selbst gewählte Kategorien stehen im Blatt „Zuständig" als „kat:avocado" und gehen vor. Einzahl und Mehrzahl zählen als dasselbe. */
@@ -260,8 +261,20 @@ const katName = t => 'kat:' + String(t).toLowerCase().replace(/\s+/g, ' ').trim(
 const gelernt = t => { const k = katName(t), z = (D && D.zu) || {}; return z[k] || z[Object.keys(z).find(x => x.startsWith('kat:') && stamm(x) === stamm(k))] || ''; };
 /* Alle Kategorien in Ladenreihenfolge, durch | getrennt in „app:kats". Die mitgelieferten bleiben immer dabei. */
 const kats = () => { const l = String((D && D.zu['app:kats']) || '').split('|').map(x => x.trim()).filter(Boolean); return l.length ? [...new Set([...l, ...KATS])] : KATS; };
+/* Läden: je Laden eine eigene Reihenfolge in „laden:Name". Was dort noch fehlt, reiht sich wie im Standard ein. Welcher Laden gerade gilt, merkt sich jedes Gerät selbst. */
+const laeden = () => Object.keys((D && D.zu) || {}).filter(k => k.startsWith('laden:')).map(k => k.slice(6)).sort((a, b) => a.localeCompare(b, 'de'));
+const ladenJetzt = () => { const l = lies('laden', ''); return laeden().includes(l) ? l : ''; };
+const katsIn = n => {
+  const alle = kats(); if (!n || !laeden().includes(n)) return alle; const l = D.zu['laden:' + n].split('|').filter((x, i, m) => alle.includes(x) && m.indexOf(x) === i);
+  alle.forEach((x, i) => { if (l.includes(x)) return; const vor = i ? l.indexOf(alle[i - 1]) : -1; l.splice(vor + 1, 0, x); }); return l;
+};
+let ladenE = '';
+const reiheSetzen = (n, l) => !n ? katsSetzen(l) : l.join('|').length > 480 ? (melde('Mehr Kategorien passen nicht.'), false) : tu('zustaendig', 'laden:' + n, l.join('|'));
+const katRuecke = (i, j) => { const n = laeden().includes(ladenE) ? ladenE : '', l = katsIn(n).slice(); if (i === j || !l[i] || j < 0 || j >= l.length) return; l.splice(j, 0, l.splice(i, 1)[0]); reiheSetzen(n, l); };
+const ladenWahl = () => `<label class="zuwahl"><span>Wo kauft ihr ein?</span><select id="sLaden"><option value="">Standard</option>${laeden().map(l => `<option value="${esc(l)}"${l === ladenJetzt() ? ' selected' : ''}>${esc(l)}</option>`).join('')}<option value="+">Laden anlegen …</option></select></label>`;
 const katsSetzen = l => l.join('|').length > 480 ? (melde('Mehr Kategorien passen nicht.'), false) : tu('zustaendig', 'app:kats', l.join('|') === KATS.join('|') ? '' : l.join('|'));
 const katNeu = n => { const l = kats(), da = l.find(x => x.toLowerCase() === n.toLowerCase()); if (da) return da; const i = l.indexOf('Sonstiges') === l.length - 1 ? l.length - 1 : l.length; return katsSetzen([...l.slice(0, i), n, ...l.slice(i)]) && n; };
+const ladenMaske = n => { offen = { laden: n }; dialog(`<form data-f="laden" class="maske"><h2 class="breit" style="margin:0">${n ? 'Laden umbenennen' : 'Neuer Laden'}</h2><label class="breit">Name<input id="laName" value="${esc(n)}" placeholder="Edeka" required maxlength="30" autocomplete="off"></label>${n ? '' : '<p class="leise breit" style="margin:0">Danach bringst du die Kategorien in die Reihenfolge dieses Ladens.</p>'}${fuss()}</form>`); $('#laName').focus(); };
 const katMaske = a => { offen = { a }; dialog(`<form data-f="katNeu" class="maske"><h2 class="breit" style="margin:0">Neue Kategorie</h2><label class="breit">Name${a ? ` (für „${esc(a.t)}")` : ''}<input id="kaName" placeholder="Tierbedarf" required maxlength="30" autocomplete="off"></label>${fuss()}</form>`); $('#kaName').focus(); };
 const katVon = a => gelernt(a.t) || a.kat || 'Sonstiges';
 const artikel = s => s.split(/,(?!\d)|;|\n/).map(x => x.trim()).filter(Boolean).map(x => {
@@ -548,9 +561,11 @@ const SEITEN = {
       <p class="leise" style="margin:8px 0 0">Die Farbe einer Person änderst du oben bei der Person. Einzelne Termine können im Termin selbst eine eigene Farbe bekommen.</p></section>
     <section><h2>Prioritäten</h2><p class="leise">Wer kann bei Aufgaben eine eigene Prio von 1 bis 3 vergeben? Gilt auf allen Geräten.</p>
       ${D.personen.map((p, i) => `<label class="tz"><span>${esc(p.name)}</span><input id="p_${i}" type="checkbox" class="schalter" role="switch"${prioLeute().includes(p) ? ' checked' : ''}></label>`).join('')}</section>
-    <section><h2>Kategorien im Einkauf</h2><p class="leise">Mit dem Pfeil bringst du sie in die Reihenfolge eures Ladens. Gilt auf allen Geräten.</p>
-      ${kats().map((k, i) => `<div class="kz"><span></span><span>${esc(k)}</span>${KATS.includes(k) ? '' : `<button class="klein weg" data-a="katWeg" data-w="${esc(k)}">Löschen</button>`}${i ? `<button class="klein" data-a="katHoch" data-i="${i}" aria-label="${esc(k)} nach oben">↑</button>` : ''}</div>`).join('')}
-      <p style="margin:14px 0 0"><button class="haupt" data-a="katPlus">Neue Kategorie</button></p></section>
+    <section id="laeden"><h2>Läden und Kategorien</h2><p class="leise">Jeder Laden hat seine eigene Reihenfolge. „Standard" gilt, wenn kein Laden gewählt ist. Gilt auf allen Geräten.</p>
+      ${(n => `<div class="chips">${['', ...laeden()].map(l => `<button class="chip" data-a="ladenE" data-w="${esc(l)}" aria-pressed="${l === n}">${esc(l || 'Standard')}</button>`).join('')}<button class="chip" data-a="ladenNeu">Neuer Laden</button></div>
+      <p class="leise" style="margin:0 0 8px">Reihenfolge ${n ? 'bei ' + esc(n) : 'im Standard'}: halten und ziehen oder mit den Pfeilen.</p>
+      ${katsIn(n).map((k, i, l) => `<div class="kz katz" data-zieh="kat:${i}" data-ziel="kat:${i}"><span></span><span>${esc(k)}</span>${KATS.includes(k) ? '' : `<button class="klein" data-a="katWeg" data-w="${esc(k)}">Löschen</button>`}<button class="klein" data-a="katHoch" data-i="${i}" aria-label="${esc(k)} nach oben"${i ? '' : ' disabled'}>↑</button><button class="klein" data-a="katRunter" data-i="${i}" aria-label="${esc(k)} nach unten"${i < l.length - 1 ? '' : ' disabled'}>↓</button></div>`).join('')}
+      <p style="margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px"><button class="haupt" data-a="katPlus">Neue Kategorie</button>${n ? '<button data-a="ladenUm">Umbenennen</button><button class="weg" data-a="ladenWeg">Laden löschen</button>' : ''}</p>`)(laeden().includes(ladenE) ? ladenE : '')}</section>
     <section><h2>Bilderrahmen</h2><p class="leise">Nach einer Pause zeigt dieses Gerät eure Fotos. Antippen führt zurück zur App. Die Fotos bleiben auf diesem Gerät.</p>
       <label class="tz"><span>Startet nach</span>${sel('rNach', [[0, 'nie'], [1, '1 Minute'], [3, '3 Minuten'], [5, '5 Minuten'], [10, '10 Minuten'], [30, '30 Minuten']], R.nach)}</label>
       <label class="tz"><span>Jedes Foto bleibt</span>${sel('rTakt', [[5, '5 Sekunden'], [10, '10 Sekunden'], [20, '20 Sekunden'], [30, '30 Sekunden'], [60, '1 Minute'], [300, '5 Minuten'], [900, '15 Minuten']], R.takt)}</label>
@@ -601,8 +616,8 @@ const SEITEN = {
   einkauf() {
     const L = D.einkauf.filter(a => a.liste === liste), offen = L.filter(a => !a.ok), fertig = L.filter(a => a.ok);
     const z = a => `<li class="${a.ok ? 'fertig' : ''}">${haken('einkauf', D.einkauf.indexOf(a), a.ok, a.t)}<span class="t">${esc(a.t)}${a.menge || a.notiz ? `<small>${esc([a.menge, a.notiz].filter(Boolean).join(' · '))}</small>` : ''}</span><button class="punkte" data-a="artikel" data-i="${D.einkauf.indexOf(a)}" aria-label="${esc(a.t)}: Kategorie oder löschen"><i></i></button></li>`;
-    const g = [...new Set([...kats(), ...offen.map(katVon)])];
-    return `<div class="kopf"><h1>Einkauf</h1><button data-a="zettel">Aus Rezepten füllen</button></div><div class="chips">${listen().map(l => { const n = D.einkauf.filter(a => a.liste === l && !a.ok).length; return `<button class="chip" data-a="liste" data-w="${esc(l)}" aria-pressed="${l === liste}">${esc(l)}${n ? ' ' + n : ''}</button>`; }).join('')}<button class="chip" data-a="listeNeu">Neue Liste</button></div>${zuWahl("einkauf:" + liste, "Wer kauft ein?")}
+    const g = [...new Set([...katsIn(ladenJetzt()), ...offen.map(katVon)])];
+    return `<div class="kopf"><h1>Einkauf</h1><button data-a="zettel">Aus Rezepten füllen</button></div><div class="chips">${listen().map(l => { const n = D.einkauf.filter(a => a.liste === l && !a.ok).length; return `<button class="chip" data-a="liste" data-w="${esc(l)}" aria-pressed="${l === liste}">${esc(l)}${n ? ' ' + n : ''}</button>`; }).join('')}<button class="chip" data-a="listeNeu">Neue Liste</button></div>${ladenWahl()}${zuWahl("einkauf:" + liste, "Wer kauft ein?")}
     <form data-f="einkaufNeu"><div class="zeile"><input id="sArtikel" placeholder="Milch, 2 Gurken, Windeln" aria-label="Artikel" autocomplete="off" required><button class="haupt">Dazu</button></div></form>
     ${g.map(k => { const l = offen.filter(a => katVon(a) === k); return l.length ? `<p class="kat">${esc(k)}</p><ul>${l.map(z).join('')}</ul>` : ''; }).join('') || leer('Die Liste ist leer. Mehrere Artikel trennst du mit Komma.')}
     ${fertig.length ? `<p class="kat">Im Wagen</p><ul>${fertig.map(z).join('')}</ul>` : ''}${L.length || liste !== 'Einkaufszettel' ? `<p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px">${fertig.length ? '<button data-a="aufraeumen">Abgehakte entfernen</button>' : ''}<button class="weg" data-a="einkaufWeg">${liste === 'Einkaufszettel' ? 'Einkaufszettel leeren' : 'Liste löschen'}</button></p>` : ''}`;
@@ -897,7 +912,9 @@ const AKT = {
     dialog(`<h2 style="margin-bottom:4px">${esc(offen.t)}</h2><p class="leise" style="margin:0 0 12px">Gehört zur Kategorie:</p><div class="katw" role="group" aria-label="Kategorie">${[...new Set([...kats(), k])].map(x => `<button data-a="artikelKat" data-w="${esc(x)}" aria-pressed="${x === k}">${esc(x)}</button>`).join('')}<button data-a="katPlus" data-w="1" style="color:var(--blau)">Neue Kategorie</button></div><button class="weg" style="width:100%" data-a="artikelWeg">Vom Zettel löschen</button>`);
   },
   katPlus(e) { katMaske(e.w ? offen : null); },
-  katHoch(e) { const l = kats().slice(), i = +e.i; [l[i - 1], l[i]] = [l[i], l[i - 1]]; katsSetzen(l); },
+  katHoch(e) { katRuecke(+e.i, +e.i - 1); }, katRunter(e) { katRuecke(+e.i, +e.i + 1); },
+  ladenE(e) { ladenE = e.w; male(); }, ladenNeu() { ladenMaske(''); }, ladenUm() { ladenMaske(ladenE); },
+  ladenWeg() { const n = ladenE; frage(`Laden „${n}" löschen? Die Artikel und Kategorien bleiben.`, () => { ladenE = ''; tu('zustaendig', 'laden:' + n, ''); }); },
   katWeg(e) { frage(`Kategorie „${e.w}" löschen? Ihre Artikel ordnet die App wieder selbst ein.`, () => {
     katsSetzen(kats().filter(x => x !== e.w)); Object.keys(D.zu).filter(k => k.startsWith('kat:') && D.zu[k] === e.w).forEach(k => tu('zustaendig', k, ''));
     [...new Set(D.einkauf.filter(a => katVon(a) === e.w).map(a => a.t))].forEach(t => tu('zustaendig', katName(t), rate(t)));
@@ -1070,6 +1087,13 @@ const FORM = {
   },
   aufgabe() { const a = offen; const x = { t: w('aText'), wer: w('aWer'), bis: w('aBis'), wdh: w('aWdh'), notiz: w('aNotiz'), prio: prioText(), frist: w('aFrist') }; if (!a.neu) { komSenden(); if (x.t !== a.t) D.termine.liste.filter(t => !t.fremd && !t.serie && planA(t) === a.t).forEach(t => tu('terminAendern', t.kal, t.id, t.d, { ...t, t: t.t === a.t ? x.t : t.t, besch: t.besch.replace(/^Aufgabe: .*$/m, () => 'Aufgabe: ' + x.t), wdh: '' })); } return a.neu ? tu('aufgabeNeu', x) : tu('aufgabeAendern', a.z, a.t, { ...x, ok: a.ok }); },
   einkaufNeu: () => tu('einkaufNeu', artikel(w('sArtikel')).map(a => ({ ...a, liste }))),
+  laden() {
+    const alt = offen.laden, n = w('laName').replace(/[|\s]+/g, ' ').trim(), da = laeden().find(x => x !== alt && x.toLowerCase() === n.toLowerCase()); if (!n) return false;
+    if (da) return melde(`„${da}" gibt es schon.`), false; if (n === alt) return;
+    const l = katsIn(alt); if (alt) { tu('zustaendig', 'laden:' + alt, ''); if (lies('laden', '') === alt) schreib('laden', n); }
+    if (!alt && ansicht === 'einkauf') schreib('laden', n);
+    ladenE = n; const p = reiheSetzen(n, l); if (ansicht !== 'einstellungen') gehe('einstellungen'); setTimeout(() => { const e = $('#laeden'); if (e) e.scrollIntoView(); }, 80); return p;
+  },
   katNeu() { const a = offen.a, n = katNeu(w('kaName').replace(/[|\s]+/g, ' ').trim()); if (!n) return false; if (a) { tu('zustaendig', katName(a.t), n); melde(`„${a.t}" kommt ab jetzt immer zu ${n}.`); } },
   listeNeu() { liste = w('lName').slice(0, 40); male(); melde('Trag den ersten Artikel ein, dann bleibt die Liste bestehen.'); },
   liNeu() { offL = w('liName').slice(0, 60); neuB = { id: nid(), t: '', art: '', pos: 1000 }; const k = neuB.id; male(); setTimeout(() => fokus(k), 60); },
@@ -1117,6 +1141,7 @@ document.addEventListener('submit', ev => {
 /* Ziehen und Ablegen mit Maus und Finger */
 let zug = null, klickSperre = 0;
 const LEGE = {
+  kat(i, z, v) { if (z === 'kat') katRuecke(+i, +v); },
   termin(i, z, v) { if (z === 'zeit') { const u = $('.uhren'), k = u.getBoundingClientRect(); return verlege(alleT()[+i], Math.round(((zug.y - zug.dy - k.top) / +u.dataset.h * 60 + +u.dataset.ab * 60) / 15) * 15); } if (z !== 'tag') return; const t = alleT()[+i], n = diff(zug.tag || t.d, v); if (n) bewege(t, n); },
   aufgabe(i, z, v) { const a = D.aufgaben[+i]; if (z === 'fertig') { if (!a.ok) fertig(a, true); } else if (z === 'wer' && (a.wer !== v || a.ok)) verschiebe(a, v, false); },
   rezept(i, z, v) { if (z === 'platz') { const [d, f] = v.split('|'); setze([{ d, feld: f, t: D.rezepte[+i].t }]); } },
@@ -1241,6 +1266,7 @@ document.addEventListener('change', async ev => {
   if (f === 'gIch') { ich = ev.target.value; schreib('ich', ich); pushPflegen(); return male(); }
   if (f === 'gGruss' || f === 'gAnrede' || f === 'gUm') { const k = 'app:gruss|' + ich, an = $('#gAnrede') ? $('#gAnrede').value : '', um = $('#gGruss').checked ? ($('#gUm') && $('#gUm').value) || '06:00' : ''; if (f === 'gUm' && !ev.target.value) return; tu('zustaendig', k, um ? um + '|' + an : ''); if (um && !pushAktiv()) melde('Damit der Gruß ankommt, schalte hier auch die Mitteilungen ein.'); return f === 'gGruss' ? male() : undefined; }
   if (f === 'gStart') { startS = ev.target.value; return schreib('start', startS); }
+  if (f === 'sLaden') { if (ev.target.value === '+') { ev.target.value = ladenJetzt(); return ladenMaske(''); } schreib('laden', ev.target.value); return male(); }
   if (f === 'gKal') { kal = ev.target.value; return schreib('kal', kal); }
   if (ev.target.id !== 'rFotos') return;
   const l = [...ev.target.files], n = l.length; let gut = 0, voll = false; if (!n) return;
