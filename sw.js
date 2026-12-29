@@ -1,5 +1,5 @@
 // Hält die App auf dem Gerät bereit, damit sie auch ohne Internet startet. Daten speichert die App selbst.
-const NAME = 'familie-37', DATEIEN = ['./', 'index.html', 'qr.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const NAME = 'familie-38', DATEIEN = ['./', 'index.html', 'qr.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 const PRIVAT = 'familie-privat';
 const SCHRIFT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
@@ -15,19 +15,41 @@ self.addEventListener('fetch', e => {
   }));
 });
 /* Mitteilungen: Der Push-Dienst weckt nur, den Text holt das Gerät mit seinem eigenen Zugang ab.
-   Das iPhone bricht zu langes Warten ab und zeigt dann gar nichts. Deshalb kommt nach acht Sekunden ein allgemeiner Hinweis. */
+   Das iPhone bricht zu langes Warten ab und zeigt dann gar nichts. Deshalb kommt nach acht Sekunden ein allgemeiner Hinweis.
+   Kommen mehrere Mitteilungen auf einmal, zeigt jeder Weckruf genau eine davon, immer die älteste noch nicht gezeigte. Sonst stünde dieselbe mehrmals da. */
+let reihe = Promise.resolve();
+const nacheinander = f => { const p = self.navigator && self.navigator.locks ? self.navigator.locks.request('mitteilung', f) : reihe.then(f, f); reihe = Promise.resolve(p).catch(() => {}); return p; };
+/* Ersetzt eine Mitteilung, die schon da steht. Das iPhone tut das bei gleicher Kennung nicht von selbst. */
+const zeige = async (titel, text, tag) => {
+  try { (await self.registration.getNotifications()).forEach(n => { if (n.tag === tag || n.tag === 'neu') n.close(); }); } catch (err) {}
+  await self.registration.showNotification(titel, { body: text, icon: 'icon-180.png', tag, data: 'mitteilung' });
+};
+/* Zeigt die älteste Nachricht aus l, die dieses Gerät noch nicht gezeigt hat */
+const naechste = l => nacheinander(async () => {
+  const c = await caches.open(PRIVAT), da = await c.match('zugang'); if (!da) return false;
+  const v = await da.json(), n = l.find(x => x.i > (v.seit || 0)); if (!n) return false;
+  await c.put('zugang', new Response(JSON.stringify({ ...v, seit: n.i, letzte: n }))); await zeige(n.v || 'Familie', n.t, String(n.i)); return true;
+});
 self.addEventListener('push', e => e.waitUntil((async () => {
-  let l = [];
+  let l = [], v = null;
   const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), 8000);
   try {
-    const c = await caches.open(PRIVAT), v = await (await c.match('zugang')).json();
+    const c = await caches.open(PRIVAT); v = await (await c.match('zugang')).json();
     const x = await (await fetch(v.api, { method: 'POST', body: JSON.stringify({ code: v.code, frage: 'nachrichtHolen', args: [v.name, v.seit || 0] }), signal: ab.signal })).json();
     l = x.antwort || [];
-    if (l.length) { v.seit = l[l.length - 1].i; v.letzte = l[l.length - 1]; await c.put('zugang', new Response(JSON.stringify(v))); } else if (v.letzte && Date.now() - v.letzte.i < 6e5) l = [v.letzte];
   } catch (err) {}
   clearTimeout(uhr);
-  if (!l.length) return self.registration.showNotification('Familie', { body: 'Es gibt etwas Neues. Tippen zum Lesen.', icon: 'icon-180.png', tag: 'neu' + Date.now(), data: 'mitteilung' });
-  for (const n of l) await self.registration.showNotification(n.v || 'Familie', { body: n.t, icon: 'icon-180.png', tag: String(n.i), data: 'mitteilung' });
+  if (await naechste(l)) {
+    /* Hat das iPhone Weckrufe zusammengefasst, kommen die übrigen gleich hinterher */
+    if (l.length > 1) { await new Promise(k => setTimeout(k, 4000)); while (await naechste(l)); }
+    return;
+  }
+  /* Jeder Weckruf muss etwas zeigen, sonst schaltet das iPhone die Mitteilungen ab. Ohne Neues wird die letzte ersetzt statt verdoppelt. */
+  await nacheinander(async () => {
+    try { v = await (await (await caches.open(PRIVAT)).match('zugang')).json(); } catch (err) {}
+    const n = v && v.letzte; if (n && Date.now() - n.i < 6e5) return zeige(n.v || 'Familie', n.t, String(n.i));
+    return zeige('Familie', 'Es gibt etwas Neues. Tippen zum Lesen.', 'neu');
+  });
 })()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
