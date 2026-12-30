@@ -11,3 +11,4 @@
 - Texte: Deutsch, Du-Form, kurz, ohne Gedankenstriche. Tippflächen mindestens 44 Pixel. Hell, freundlich, wie der Rest.
 - Prüfen: `python3 pruefung/pruefung.py`, danach die Bilder in `/tmp/pruefung` ansehen und die neue Funktion selbst durchklicken.
 - Dieses Verzeichnis ist öffentlich. Hier stehen niemals Namen, Adressen, Kennungen, Zugangscodes oder die Adresse des Skripts.
+- Spartöpfe: Beträge und PIN stehen nur im Arbeitsspeicher (`TF`). Sie dürfen nie in `localStorage`, in Mitteilungen, auf die Startseite oder in den Bilderrahmen. Die Rechnung macht das Google-Skript. Die Blätter dazu in der Tabelle nicht lesen und nicht ändern.
