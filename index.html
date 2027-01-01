@@ -1104,6 +1104,7 @@ const AKT = {
   installieren() { if (installFrage) installFrage.prompt(); },
   geraete() { dialog('<h2>Geräte und Zugänge</h2><p class="leise">Wird geladen …</p>'); ruf('zugangListe').then(zugaenge, e => { $('#dlg').close(); melde(online ? e.message : 'Zugänge lassen sich nur online verwalten.'); }); },
   zugangWeg(e) { ruf('zugangWeg', e.w).then(zugaenge, x => melde(x.message)); },
+  einladLink() { const q = $('#qrText'); navigator.clipboard.writeText(q.dataset.l).then(() => melde('Link kopiert. Er gilt zehn Minuten.'), () => melde('Kopieren hat nicht geklappt.')); },
   kopiere() { navigator.clipboard.writeText($('#zLink').value).then(() => melde('Link kopiert.'), () => $('#zLink').select()); },
   probe() { probe = true; S = BEISPIEL(); rechne(); $('#dlg').close(); male(); },
   wetterZeigen() {
@@ -1141,7 +1142,7 @@ const qrZeigen = async name => {
     await qrLaden(); const x = await ruf('einladungNeu', name), id = ((V ? V.api : 'https://script.google.com/macros/s/beispielbeispielbeispiel/exec').match(/\/macros\/s\/([\w-]+)\/exec$/) || [])[1];
     if (!id) throw new Error('Mit dieser Adresse geht es nur über „Zugänge verwalten".');
     if (!$('#dlg').open) return;
-    dialog(`<h2>QR-Code für ${esc(name)}</h2>${qrBild(location.href.split('#')[0] + '#e=' + id + '.' + x.t)}<p style="text-align:center;font-weight:600;margin:0 0 4px" id="qrText" data-t="${x.t}">Mit der Kamera des neuen Geräts scannen und den Link antippen.</p><p class="leise" style="text-align:center">Gilt einmal und zehn Minuten lang. Zeig ihn nur Personen, die alles in der App sehen dürfen.</p><div class="fuss"><button data-a="zu">Abbrechen</button></div>`);
+    dialog(`<h2>QR-Code für ${esc(name)}</h2>${qrBild(location.href.split('#')[0] + '#e=' + id + '.' + x.t)}<p style="text-align:center;font-weight:600;margin:0 0 4px" id="qrText" data-t="${x.t}" data-l="${esc(location.href.split('#')[0] + '#e=' + id + '.' + x.t)}">Mit der Kamera des neuen Geräts scannen und den Link antippen.</p><p class="leise" style="text-align:center">Gilt einmal und zehn Minuten lang. Zeig ihn nur Personen, die alles in der App sehen dürfen.</p><div class="fuss"><button data-a="zu">Abbrechen</button><button data-a="einladLink">Link kopieren</button></div>`);
     const da = () => $('#dlg').open && $('#qrText') && $('#qrText').dataset.t === x.t;
     const frag = async () => {
       if (!da()) return; let s = 'offen'; try { s = await ruf('einladungStatus', x.t); } catch (e) {}
